@@ -266,6 +266,8 @@ describe.each<Theme>(['paper', 'night'])('%s painted contrast', theme => {
 
   it.each([true, false])('keeps rail tiles, counts, and focus readable with decoration=%s', async decoration => {
     const railTones: RailTone[] = ['neutral', 'blue', 'sage', 'danger', 'attention', 'ochre', 'teal', 'violet', 'plum', 'blush', 'navy'];
+    // A tile rendered under a resting cursor opens its tooltip over the next tile.
+    await userEvent.hover(document.body, { position: { x: 0, y: 0 } });
     const view = render(<ThemeProvider data-testid="contrast-matrix" theme={theme} texture={decoration}
       motion={decoration} tilt={decoration} style={{ ...font, width: 490, padding: 24 }}>
       <ul data-testid="rail" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, margin: 0, padding: 16, listStyle: 'none', background: 'var(--kraft-rail)' }}>
@@ -1543,7 +1545,7 @@ describe.each<Theme>(['paper', 'night'])('%s painted contrast', theme => {
     </ThemeProvider>);
     await userEvent.click(select.getByRole('combobox', { name: 'Status' }));
     const picked = await select.findByRole('option', { name: 'sage' });
-    expect(picked).toHaveAttribute('data-state', 'checked');
+    expect(picked).toHaveAttribute('aria-selected', 'true');
     const row = channels(getComputedStyle(picked).backgroundColor);
     const dot = picked.querySelector('.kraft-select-status-dot')!;
     expect(contrast(channels(getComputedStyle(dot).backgroundColor), row), 'green dot on the picked row').toBeGreaterThanOrEqual(3);

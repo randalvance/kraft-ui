@@ -71,7 +71,7 @@
 }
 
 .kraft-popover, .kraft-menu, .kraft-select-content { z-index: 60; box-sizing: border-box; color: var(--kraft-ink); background: linear-gradient(135deg, var(--kraft-face), transparent 55%), var(--kraft-texture-paper, var(--kraft-pulp-paper)), var(--kraft-sheet); border: 1px solid var(--kraft-edge); border-radius: var(--kraft-radius-4); box-shadow: var(--kraft-lift-paper-3); font: 400 14px/1.4 var(--kraft-font-sans); }
-.kraft-popover { position: relative; width: min(320px, calc(100vw - 24px)); max-height: var(--radix-popover-content-available-height, 70vh); overflow: auto; }
+.kraft-popover { width: min(320px, calc(100vw - 24px)); max-height: var(--available-height, 70vh); overflow: auto; }
 .kraft-popover::before { content: ''; position: absolute; top: -1px; left: 50%; width: 54px; height: 10px; background: var(--kraft-tape); transform: translateX(-50%); pointer-events: none; }
 .kraft-popover-header { display: flex; align-items: flex-start; gap: var(--kraft-space-8); margin: 0 var(--kraft-space-16); padding: var(--kraft-space-16) 0 var(--kraft-space-10); border-bottom: 1px dashed var(--kraft-line); }
 .kraft-popover-header > div { flex: 1; min-width: 0; }
@@ -83,7 +83,7 @@
 .kraft-overlay-close:hover { background: var(--kraft-paper-2); }
 .kraft-overlay-close:focus-visible { outline: 2px solid var(--kraft-ink); outline-offset: 2px; }
 
-.kraft-menu { min-width: 190px; max-width: min(300px, calc(100vw - 24px)); max-height: var(--radix-dropdown-menu-content-available-height, 70vh); padding: var(--kraft-space-4); overflow: auto; }
+.kraft-menu { min-width: 190px; max-width: min(300px, calc(100vw - 24px)); max-height: var(--available-height, 70vh); padding: var(--kraft-space-4); overflow: auto; }
 .kraft-menu-item { display: flex; align-items: center; gap: var(--kraft-space-8); min-height: 36px; padding: 7px 9px; border-radius: var(--kraft-radius-4); outline: none; cursor: pointer; user-select: none; }
 .kraft-menu-item[data-highlighted] { background: var(--kraft-highlighter); }
 .kraft-menu-item[data-disabled] { color: var(--kraft-faint); cursor: not-allowed; }
@@ -107,10 +107,10 @@
 .kraft-select-trigger-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kraft-select-chevron { display: inline-flex; flex: none; width: 16px; height: 16px; }
 .kraft-select-chevron svg { width: 16px; height: 16px; }
-.kraft-select-content { min-width: var(--radix-select-trigger-width); max-width: min(340px, calc(100vw - 24px)); max-height: var(--radix-select-content-available-height, 70vh); overflow: hidden; }
+.kraft-select-content { min-width: var(--anchor-width); max-width: min(340px, calc(100vw - 24px)); max-height: var(--available-height, 70vh); padding: 0; overflow: auto; }
 .kraft-select-viewport { width: 100%; padding: var(--kraft-space-4); }
 .kraft-select-item { display: flex; align-items: center; gap: var(--kraft-space-8); width: 100%; min-height: 38px; padding: 7px 9px; border-radius: var(--kraft-radius-4); outline: none; cursor: pointer; user-select: none; }
-.kraft-select-item[data-highlighted], .kraft-select-item[data-state="checked"] { background: var(--kraft-highlighter); }
+.kraft-select-item[data-highlighted], .kraft-select-item[data-selected] { background: var(--kraft-highlighter); }
 .kraft-select-item[data-disabled] { color: var(--kraft-faint); cursor: not-allowed; }
 .kraft-select-indicator { display: inline-flex; flex: none; width: 16px; font-weight: 900; }
 .kraft-select-leading { display: inline-flex; flex: none; }
@@ -181,7 +181,7 @@
 @media (forced-colors: active) {
   .kraft-radio-option, .kraft-popover, .kraft-menu, .kraft-select-trigger, .kraft-select-content, .kraft-tooltip, .kraft-list-item, .kraft-drawer { color: CanvasText; background: Canvas; border-color: CanvasText; box-shadow: none; }
   .kraft-select-trigger[data-variant="compact"] { border-color: CanvasText; }
-  .kraft-radio-option:has(input:checked), .kraft-select-item[data-state="checked"], .kraft-list-item[data-current] { background: Highlight; color: HighlightText; }
+  .kraft-radio-option:has(input:checked), .kraft-select-item[data-selected], .kraft-list-item[data-current] { background: Highlight; color: HighlightText; }
   .kraft-radio-option:has(input:checked) .kraft-radio-mark::after { background: HighlightText; }
   .kraft-radio-group:is([data-variant="swatch"], [data-variant="picture"]) .kraft-radio-option { background: Canvas; border-color: transparent; }
   .kraft-radio-swatch { forced-color-adjust: none; box-shadow: inset 0 0 0 1px CanvasText; }
