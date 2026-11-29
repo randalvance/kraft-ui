@@ -1,4 +1,5 @@
-import { forwardRef, useCallback, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from 'react';
+import { forwardRef, useCallback, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { Tabs as TabsRoot, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 import { Tooltip, TooltipProvider } from './tooltip.js';
 
 export type TabItem = {
@@ -34,30 +35,17 @@ export type TabsProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
 
 type ScrollEdges = 'start' | 'end' | 'both';
 
-// A disabled tab's hover wrapper stays presentational so the tablist owns only tabs.
-const DisabledTabTooltipAnchor = forwardRef<HTMLSpanElement, ComponentPropsWithoutRef<'span'>>(
-  function DisabledTabTooltipAnchor({ 'aria-describedby': _description, ...props }, ref) {
-    return <span {...props} ref={ref} className="kraft-tab-tooltip-anchor" />;
-  },
-);
-
 /** A paper tab strip and its panes, with one tab stop and linked ARIA relationships. */
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs({
   items, value, defaultValue, onValueChange, activationMode = 'automatic', orientation = 'horizontal',
   panel = 'paper', fill = false, className, 'aria-label': ariaLabel, ...props
 }, ref) {
-  const [localValue, setLocalValue] = useState(defaultValue);
-  const [focusedId, setFocusedId] = useState<string | null>(null);
   const [scrollEdges, setScrollEdges] = useState<ScrollEdges>();
   const [tooltipHost, setTooltipHost] = useState<HTMLDivElement | null>(null);
   const prefix = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef(new Map<string, HTMLButtonElement>());
-  const enabled = items.filter(item => !item.disabled);
-  const requested = value === undefined ? localValue : value;
-  const selected = enabled.find(item => item.id === requested) ?? enabled[0];
-  const activeId = enabled.some(item => item.id === focusedId) ? focusedId : selected?.id;
+  const enabledId = (id: string | undefined) => (items.find(item => item.id === id && !item.disabled) ?? items.find(item => !item.disabled))?.id ?? null;
   const tabs = items.map((item, index) => ({
     item,
     tabId: item.tabId ?? `${prefix}-tab-${index}`,
@@ -89,61 +77,37 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs({
     return () => observer.disconnect();
   }, [updateScrollEdges]);
 
-  function select(item: TabItem) {
-    if (item.disabled || item.id === selected?.id) return;
-    if (value === undefined) setLocalValue(item.id);
-    onValueChange?.(item.id, item);
-  }
-
-  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, item: TabItem) {
-    const index = enabled.findIndex(candidate => candidate.id === item.id);
-    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
-    const nextKey = orientation === 'vertical' ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
-    const previousKey = orientation === 'vertical' ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
-    let next: TabItem | undefined;
-    if (event.key === nextKey) next = enabled[(index + 1) % enabled.length];
-    else if (event.key === previousKey) next = enabled[(index - 1 + enabled.length) % enabled.length];
-    else if (event.key === 'Home') next = enabled[0];
-    else if (event.key === 'End') next = enabled.at(-1);
-    else return;
-    event.preventDefault();
-    if (next) tabRefs.current.get(next.id)?.focus();
-  }
-
-  return <div {...props} ref={ref} className={className ? `kraft-tabs ${className}` : 'kraft-tabs'}
-    data-orientation={orientation} data-panel={panel} data-fill={fill && panel !== 'external' ? true : undefined}>
+  return <TabsRoot {...props} ref={ref} className={className ? `kraft-tabs ${className}` : 'kraft-tabs'}
+    orientation={orientation} activation={activationMode}
+    value={value === undefined ? undefined : enabledId(value)} defaultValue={value === undefined ? enabledId(defaultValue) : undefined}
+    onValueChange={onValueChange && (next => {
+      const item = items.find(candidate => candidate.id === next);
+      if (item) onValueChange(item.id, item);
+    })}
+    data-panel={panel} data-fill={fill && panel !== 'external' ? true : undefined}>
     <div className="kraft-tab-strip" ref={tabs.some(tab => tab.iconOnly) ? setTooltipHost : undefined}
       data-scroll-start={scrollEdges === 'start' || scrollEdges === 'both' || undefined}
       data-scroll-end={scrollEdges === 'end' || scrollEdges === 'both' || undefined}>
       <div className="kraft-tab-scroll" ref={scrollRef} tabIndex={-1} onScroll={updateScrollEdges}>
-        <div ref={listRef} role="tablist" aria-label={ariaLabel} aria-orientation={orientation === 'vertical' ? 'vertical' : undefined}
-          className="kraft-tab-list" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusedId(null); }}>
+        <TabsList ref={listRef} aria-label={ariaLabel} className="kraft-tab-list">
           <TooltipProvider>
             {tabs.map(({ item, tabId, panelId, descriptionId, iconOnly }) => {
-              const trigger = <button key={item.id} ref={node => { if (node) tabRefs.current.set(item.id, node); else tabRefs.current.delete(item.id); }}
-                type="button" role="tab" id={tabId} aria-controls={panelId} aria-selected={selected?.id === item.id}
-                aria-describedby={descriptionId}
-                tabIndex={activeId === item.id && !item.disabled ? 0 : -1} disabled={item.disabled}
-                className="kraft-tab" data-icon-only={iconOnly || undefined}
-                onFocus={() => { setFocusedId(item.id); if (activationMode === 'automatic') select(item); }}
-                onClick={() => select(item)} onKeyDown={event => onTabKeyDown(event, item)}>
+              const tab = <TabsTab key={item.id} value={item.id} id={tabId} aria-controls={panelId} aria-describedby={descriptionId}
+                disabled={item.disabled} className="kraft-tab" data-icon-only={iconOnly || undefined}>
                 {item.leading != null && <span className="kraft-tab-leading" aria-hidden="true">{item.leading}</span>}
                 <span className="kraft-tab-copy">
                   <span className={iconOnly ? 'kraft-visually-hidden' : 'kraft-tab-label'}>{item.label}</span>
                   {descriptionId && <span id={descriptionId} className="kraft-tab-description" aria-hidden="true">{item.description}</span>}
                 </span>
                 {item.trailing != null && <> <span className="kraft-tab-trailing">{item.trailing}</span></>}
-              </button>;
-              if (!iconOnly) return trigger;
-              const anchor = item.disabled ? <DisabledTabTooltipAnchor>{trigger}</DisabledTabTooltipAnchor> : trigger;
-              return <Tooltip key={item.id} trigger={anchor} content={item.label} portalContainer={tooltipHost ?? undefined} />;
+              </TabsTab>;
+              return iconOnly ? <Tooltip key={item.id} trigger={tab} content={item.label} portalContainer={tooltipHost ?? undefined} /> : tab;
             })}
           </TooltipProvider>
-        </div>
+        </TabsList>
       </div>
     </div>
-    {panel !== 'external' && tabs.map(({ item, tabId, panelId }) => <div key={item.id} id={panelId} role="tabpanel"
-      aria-labelledby={tabId} tabIndex={0} hidden={selected?.id !== item.id}
-      className="kraft-tab-panel">{item.content}</div>)}
-  </div>;
+    {panel !== 'external' && tabs.map(({ item, panelId }) => <TabsPanel key={item.id} value={item.id} id={panelId} keepMounted
+      className="kraft-tab-panel">{item.content}</TabsPanel>)}
+  </TabsRoot>;
 });
