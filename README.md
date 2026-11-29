@@ -694,11 +694,11 @@ function Filters() {
 }
 ```
 
-`Select` is a single choice field with a button and listbox. It supports `name`, `required`, disabled options, typeahead, and controlled or initial values. `Menu` is for actions; give it an accessible `label`, an array of actions and separators, and an `onAction` callback. `Popover` holds small structured content with a required title and a close button. Pass a ref forwarding button as a menu or popover `trigger`. These anchored surfaces keep the current theme by default; when an ancestor clips them, pass `portalContainer` pointing to a suitable element within the same theme scope.
+`Select` is a single choice field with a button and listbox. It supports `name`, `required`, disabled options, typeahead, and controlled or initial values. `Menu` is for actions; give it an accessible `label`, an array of actions and separators, and an `onAction` callback. `Popover` holds small structured content with a required title and a close button. Pass a ref forwarding button as a menu or popover `trigger`. These anchored surfaces open in the browser's top layer from where they render, so they keep the current theme and no ancestor clips them. Pass `portalContainer` to render one into another element within the same theme scope.
 
 Set `variant="compact"` on `Select` for a shorter trigger that fits the selected label. The trigger also displays that option’s `leading` icon and `statusDot` when supplied. `statusDot` takes a `Tone` of `neutral`, `blue`, `sage`, `danger`, or `attention`. Keep status meaning in the visible option label so the marks can stay decorative. `hideLabel` keeps the field name accessible in dense layouts. `SelectProps` and `SelectOption` are exported, and the ref reaches the trigger button.
 
-`Tooltip` shows a short, noninteractive paper label on hover or keyboard focus. Give its `trigger` an accessible name of its own; the tooltip's `content` supplies supporting text. It closes on Escape or activation and keeps focus on the trigger. One tooltip works alone; wrap neighboring tooltips in `TooltipProvider` to share the hover delay. `delayDuration` adjusts an individual tooltip, while the provider also accepts `skipDelayDuration`. It follows the current theme and accepts `portalContainer` for a theme-scoped portal outside a clipping ancestor. Use `Popover` for content with buttons or links.
+`Tooltip` shows a short, noninteractive paper label on hover or keyboard focus. Give its `trigger` an accessible name of its own; the tooltip's `content` supplies supporting text. It closes on Escape or activation and keeps focus on the trigger. One tooltip works alone. Right after one closes, the next opens without waiting for its delay. Wrap neighboring tooltips in `TooltipProvider` to share the hover delay, and use `delayDuration` to adjust an individual tooltip. It follows the current theme and accepts `portalContainer` like a popover. Use `Popover` for content with buttons or links.
 
 ```tsx
 import { IconButton, Tooltip, TooltipProvider } from '@randalvance/kraft-ui';
@@ -940,7 +940,7 @@ CSS variables use the `--kraft-` prefix. Override them on an application scope, 
 
 Fonts are application-owned. The default stacks are Fraunces/Georgia, Nunito/system sans, Caveat/cursive, and Courier New/monospace. No remote font requests are made by the library. Storybook demonstrates locally bundled fonts.
 
-React 18 and 19 and server rendering are supported. The package is ESM with TypeScript declarations. Modern evergreen browsers are required for CSS color mixing.
+React 19 and server rendering are supported. The package is ESM with TypeScript declarations. Modern evergreen browsers are required for CSS color mixing.
 
 ## Development
 
