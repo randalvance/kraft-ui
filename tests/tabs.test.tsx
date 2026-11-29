@@ -1,8 +1,8 @@
 import { createRef } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { Badge, Icon, Tabs, type TabItem } from '../src';
 
 const items: TabItem[] = [
@@ -130,5 +130,103 @@ describe('Tabs', () => {
     expect(html).toContain('aria-controls="my-panel"');
     expect(html).not.toContain('role="tabpanel"');
     expect(html).not.toContain('Unused built-in content');
+  });
+
+  it('selects on click, ignores the selected and disabled tabs, and returns from the pane to the selected tab', async () => {
+    const onValueChange = vi.fn();
+    render(<Tabs aria-label="Notebook sections" items={items} defaultValue="sketches" onValueChange={onValueChange} />);
+    const notes = screen.getByRole('tab', { name: 'Notes' });
+    const locked = screen.getByRole('tab', { name: 'Locked' });
+    const sketches = screen.getByRole('tab', { name: 'Sketches' });
+    expect(sketches).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: 'Sketches' })).toBeVisible();
+    await userEvent.tab(); expect(sketches).toHaveFocus();
+    await userEvent.click(sketches);
+    await userEvent.click(locked);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(sketches).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(notes);
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('notes', items[0]);
+    expect(screen.getByRole('tabpanel', { name: 'Notes' })).toBeVisible();
+    await userEvent.keyboard('{End}{Home}'); expect(notes).toHaveFocus();
+    await userEvent.tab();
+    await userEvent.tab({ shift: true });
+    expect(notes).toHaveFocus();
+  });
+
+  it('falls back to the first enabled tab when the value names a disabled or unknown tab', () => {
+    render(<><Tabs aria-label="Default" items={items} defaultValue="locked" /><Tabs aria-label="Controlled" items={items} value="missing" /></>);
+    for (const name of ['Default', 'Controlled']) {
+      const list = screen.getByRole('tablist', { name });
+      expect(within(list).getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
+      expect(within(list).getByRole('tab', { name: 'Locked' })).toHaveAttribute('aria-selected', 'false');
+    }
+  });
+
+  it('keeps showing a controlled tab when the application declines a click', async () => {
+    const onValueChange = vi.fn();
+    render(<Tabs aria-label="Notebook sections" items={items} value="notes" onValueChange={onValueChange} />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Sketches' }));
+    expect(onValueChange.mock.calls).toEqual([['sketches', items[2]], ['sketches', items[2]]]);
+    expect(screen.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: 'Notes' })).toBeVisible();
+  });
+
+  it('names icon-only tabs by their label and shows it as a tooltip, on a disabled tab too', async () => {
+    globalThis.__UI_SDK_STRICT__ = false;
+    onTestFinished(() => { globalThis.__UI_SDK_STRICT__ = true; });
+    const user = userEvent.setup();
+    const wait = (ms: number) => act(() => new Promise(resolve => setTimeout(resolve, ms)));
+    await wait(450);
+    render(<><Tabs aria-label="Tools" items={[
+      { id: 'files', label: 'Files', iconOnly: true, leading: <Icon name="file" />, content: 'All files' },
+      { id: 'archive', label: 'Archive', iconOnly: true, leading: <Icon name="file" />, disabled: true },
+      { id: 'plain', label: 'Plain', iconOnly: true },
+    ]} /><p>Elsewhere</p></>);
+    const files = screen.getByRole('tab', { name: 'Files' });
+    expect(files).toHaveAttribute('data-icon-only');
+    expect(screen.getByRole('tab', { name: 'Plain' })).not.toHaveAttribute('data-icon-only');
+    expect(screen.getByText('Plain')).toBeVisible();
+    await user.hover(files);
+    expect(await screen.findByRole('tooltip', {}, { timeout: 1000 })).toHaveTextContent('Files');
+    expect(screen.getByRole('tablist', { name: 'Tools' })).not.toContainElement(screen.getByRole('tooltip'));
+    await user.pointer({ target: screen.getByText('Elsewhere'), coords: { clientX: 900, clientY: 100 } });
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+    await wait(450);
+    await user.hover(screen.getByRole('tab', { name: 'Archive' }));
+    expect(await screen.findByRole('tooltip', {}, { timeout: 1000 })).toHaveTextContent('Archive');
+  });
+
+  it('cues tabs scrolled out of view at either end of the strip', () => {
+    const { container, rerender } = render(<Tabs aria-label="Wide" items={items} />);
+    const strip = container.querySelector('.kraft-tab-strip')!;
+    const scroll = container.querySelector<HTMLElement>('.kraft-tab-scroll')!;
+    const scrollTo = (offset: number, vertical = false) => {
+      Object.defineProperties(scroll, {
+        [vertical ? 'scrollHeight' : 'scrollWidth']: { configurable: true, value: 500 },
+        [vertical ? 'clientHeight' : 'clientWidth']: { configurable: true, value: 200 },
+        [vertical ? 'scrollTop' : 'scrollLeft']: { configurable: true, value: offset },
+      });
+      fireEvent.scroll(scroll);
+    };
+    const cues = () => [strip.hasAttribute('data-scroll-start'), strip.hasAttribute('data-scroll-end')];
+    expect(cues()).toEqual([false, false]);
+    scrollTo(0); expect(cues()).toEqual([false, true]);
+    scrollTo(150); expect(cues()).toEqual([true, true]);
+    scrollTo(300); expect(cues()).toEqual([true, false]);
+    rerender(<Tabs aria-label="Wide" items={items} orientation="vertical" />);
+    scrollTo(150, true); expect(cues()).toEqual([true, true]);
+  });
+
+  it('marks the panel style, fill, and orientation on the root', () => {
+    const { container } = render(<>
+      <Tabs aria-label="Paper" items={items} />
+      <Tabs aria-label="Bare" items={items} panel="bare" fill orientation="vertical" />
+      <Tabs aria-label="External" items={items} panel="external" fill />
+    </>);
+    const [paper, bare, external] = container.querySelectorAll('.kraft-tabs');
+    expect([paper, bare, external].map(root => [root.getAttribute('data-panel'), root.getAttribute('data-fill'), root.getAttribute('data-orientation')]))
+      .toEqual([['paper', null, 'horizontal'], ['bare', 'true', 'vertical'], ['external', null, 'horizontal']]);
+    expect(within(paper as HTMLElement).getAllByRole('tabpanel', { hidden: true }).every(pane => pane.classList.contains('kraft-tab-panel'))).toBe(true);
   });
 });
