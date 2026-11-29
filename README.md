@@ -34,13 +34,14 @@ export function Note() {
 | Group | Exports |
 | --- | --- |
 | Theme | `ThemeProvider` |
+| Tones | `Tone`, `ExtendedTone` |
 | Layout | `Box`, `Stack`, `Inline` |
 | Typography | `Text`, `TextProps`, `TextVariant`, `TextTone`, `HandSize`, `Heading`, `HeadingProps`, `HeadingSize` |
 | Icons | `Icon`, `createIcon`, `iconNames`, individual glyph definitions (such as `searchIcon`) |
 | Material | `Surface`, `Mat`, `Tape` |
 | Loading | `Pinwheel` |
 | Structured sheet | `PaperPanel` |
-| Cards | `Card`, `CardProps`, `CardTone`, `CardAddTile`, `CardAddTileProps` |
+| Cards | `Card`, `CardProps`, `CardTone`, `CardSize`, `CardAddTile`, `CardAddTileProps` |
 | Board notes | `StickyNote`, `StickyNoteProps`, `StickyNoteTone`, `StickyNoteStatus` |
 | Cork boards | `CorkBoard`, `CorkBoardItem`, `CorkBoardColumn`, `Pin` |
 | Portraits | `Avatar`, `AvatarGroup`, `AvatarPicker` |
@@ -48,6 +49,7 @@ export function Note() {
 | Form choices | `Checkbox`, `CheckboxGroup`, `CheckboxStatus`, `Toggle`, `RadioGroup`, `SegmentedControl`, `ToggleChips`, `Select` |
 | Form fields | `FormField`, `TextField`, `Textarea`, `SearchField`, `InlineEdit` |
 | Key hints | `Kbd`, `KbdProps`, `KbdSize` |
+| Prompt box | `Composer`, `ComposerProps`, `ComposerSendKey` |
 | Status marks | `StatusDot`, `StatusDotProps`, `StatusDotVariant`, `StatusDotShape`, `StatusDotSize`, `StatusSticker`, `StatusStickerProps`, `StatusStickerVariant`, `StatusStickerIndicator`, `StatusStickerSize`, `StatusTone` |
 | Edit pages | `FormSection`, `FormSectionProps`, `PageHeader`, `PageHeaderProps` |
 | Collections | `ActionableList`, `ActionableListItem`, `TreeView` |
@@ -60,7 +62,7 @@ export function Note() {
 
 Layout, typography, and surfaces accept `as` to select the semantic HTML element. Native props and refs pass through. Buttons stay buttons and links stay anchors.
 
-Spacing props use `0 | 2 | 3 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 24`. Mark tones are `neutral | blue | sage | danger | attention`. `BadgeProps` and `StickerProps` share `MarkSize` through `size="default" | "sm" | "count"`. Small round stickers measure 36px. Count marks fit one or two digits in an 18px height. Labels stay on one line and keep their width in flex rows. Stickers are upright and noninteractive. Use `decorative` for redundant marks. Round stickers default to 64px and accept `--kraft-sticker-size` to set their diameter. Use pills for longer labels. `Surface` materials are `paper | cardboard | kraft`. Paper and kraft support elevations 0–3; cardboard uses its structural elevation for 1–3 and no shadow for 0.
+Spacing props use `0 | 2 | 3 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 24`. `Tone` is the five shared tones, `neutral | blue | sage | danger | attention`. `ExtendedTone` adds the six palette tones, `ochre | teal | violet | plum | blush | navy`, for a piece that carries its own colour, such as a workspace, a rail tile, or a model chip. `Button`, `IconButton`, `Badge`, `Sticker`, `Card`, `RailTile`, and `CollapsibleGroup` take an `ExtendedTone`. `Stamp`, `Stat`, `Banner`, `Callout`, `Avatar`, and `Select` status dots take a `Tone`. On buttons, badges, and stickers every tone keeps its label at 4.5:1 in both themes. A colour is never the only signal, so say what it means in words. `BadgeProps` and `StickerProps` share `MarkSize` through `size="default" | "sm" | "count"`. Small round stickers measure 36px. Count marks fit one or two digits in an 18px height. Labels stay on one line and keep their width in flex rows. Stickers are upright and noninteractive. Use `decorative` for redundant marks. Round stickers default to 64px and accept `--kraft-sticker-size` to set their diameter. Use pills for longer labels. `Surface` materials are `paper | cardboard | kraft`. Paper and kraft support elevations 0–3; cardboard uses its structural elevation for 1–3 and no shadow for 0.
 
 ### Typography
 
@@ -92,9 +94,9 @@ The italic lead needs an italic Fraunces face. Load one with your other fonts, o
 
 ### Buttons
 
-`Button` has five raised variants (`neutral`, `blue`, `sage`, `danger`, `attention`) plus `ghost` for a flat outline, `text` for a bare action, and `dashed` for an add action. Set `tone="danger"` on the text variant for destructive actions. Use `leading` for a decorative icon before the label. Labels stay on one line by default. Add `wrap` to let long labels fit a narrow container.
+`Button` has eleven raised variants, one for each `ExtendedTone`: the shared `neutral`, `blue`, `sage`, `danger`, and `attention`, and the palette tones `ochre`, `teal`, `violet`, `plum`, `blush`, and `navy`. It also has `ghost` for a flat outline, `text` for a bare action, and `dashed` for an add action. Set `tone="danger"` on the text variant for destructive actions. Use `leading` for a decorative icon before the label. Labels stay on one line by default. Add `wrap` to let long labels fit a narrow container.
 
-`IconButton` supports the same five raised variants and `bare` for a glyph without a card face. It requires `aria-label`. The optional `badge` slot places a visual count at the top-end corner. Include a meaningful count in `aria-label` or an accessible description. Small icon buttons have a 28×28px target with a 16px glyph.
+`IconButton` supports the same eleven raised variants and `bare` for a glyph without a card face. It requires `aria-label`. The optional `badge` slot places a visual count at the top-end corner. Include a meaningful count in `aria-label` or an accessible description. Small icon buttons have a 28×28px target with a 16px glyph.
 
 Both render a native `type="button"` by default and forward native props and refs. Set `aria-pressed` from application state to flatten a toggle in place. `loading` disables activation, sets `aria-busy`, and shows a `Pinwheel` in place of the leading icon or action glyph. The label and any corner badge remain visible.
 
@@ -103,6 +105,7 @@ import { Button, Icon, IconButton, Sticker } from '@randalvance/kraft-ui';
 
 <Button variant="dashed" leading={<Icon name="plus" />}>Add note</Button>
 <Button variant="text" tone="danger">Remove draft</Button>
+<Button variant="teal" leading={<Icon name="folder" />}>Open the print workspace</Button>
 <IconButton variant="bare" aria-label="Inbox, 12 unread"
   badge={<Sticker size="count" tone="attention">12</Sticker>}>
   <Icon name="inbox" />
@@ -186,7 +189,7 @@ The package exports `AvatarProps`, `AvatarStatus`, `AvatarGroupProps`, `AvatarPi
 
 ### Mat, Tape, and Pinwheel
 
-- `Mat` frames its children in an inset paper sheet. Use `tone="kraft"` (default), `tone="amber"` for work awaiting review, or `tone="sage"` for finished work. Use `padding` to set the sheet's inner spacing (default `16`) and `as` to choose the frame's native element. The ref points to the frame.
+- `Mat` frames its children in an inset paper sheet. Use `tone="kraft"` (default), `tone="amber"` for work awaiting review, `tone="sage"` for finished work, or `tone="red"` for the red cardboard of the `Composer` frame. Use `padding` to set the sheet's inner spacing (default `16`) and `as` to choose the frame's native element. The ref points to the frame.
 - `Tape` positions a masking-tape strip at `placement="top"` (default), `right`, `bottom`, `left`, or one of `top-left`, `top-right`, `bottom-left`, and `bottom-right`. Place it inside a `Mat` or another positioned ancestor.
 - `Pinwheel` is Kraft's standard loading indicator. Use `size="row"` (default, 24px) or `size="button"` (16px) for a compact space. It stays still when theme motion is off or the system prefers reduced motion.
 
@@ -212,11 +215,13 @@ function Proof({ saving }: { saving: boolean }) {
 
 ### Card and CardAddTile
 
-`Card` renders a paper article with `header`, `media`, `children` (body), `footer`, and `corner` slots. The corner sits beside the heading at the inline end. `tone` adds a spine in any `CardTone` (`neutral`, `blue`, `sage`, `danger`, `attention`, `ochre`, `teal`, `violet`, `plum`, `blush`, or `navy`). `off` dims the paper while keeping actions available. Supply a visible status such as “Paused” if the off state carries meaning. `selected` marks the edge and adds a check. `tilt` sets an optional rotation in degrees and follows `ThemeProvider`.
+`Card` renders a paper article with `header`, `media`, `children` (body), `footer`, and `corner` slots. The corner sits beside the heading at the inline end. `tone` adds a spine in any `CardTone`, which is the same set as `ExtendedTone` (`neutral`, `blue`, `sage`, `danger`, `attention`, `ochre`, `teal`, `violet`, `plum`, `blush`, or `navy`). `off` dims the paper while keeping actions available. Supply a visible status such as “Paused” if the off state carries meaning. `selected` marks the edge and adds a check. `tilt` sets an optional rotation in degrees and follows `ThemeProvider`.
 
 Use `as="a"` with `href` for navigation or `as="button"` for an action. Give the primary target a name with `aria-labelledby` or `aria-label`. The whole paper surface activates that target, and controls inside slots have their own pointer and keyboard behavior. Custom interactive regions can opt into their own pointer hit area with `data-card-interactive`. With `selected`, the button reports `aria-pressed`, and the link defaults to `aria-current="true"`. The ref and native props reach the primary action (or the article in the static variant). `className` and `style` apply to the outer article.
 
-`CardAddTile` is a dashed button with a decorative plus and required handwritten `label`. It accepts native button props and a button ref. Both button components default to `type="button"`. Place the tile in the same grid as the cards to match its row height. The base height for both components can be set with `--kraft-card-min-height` (default `10rem`).
+`CardAddTile` is a dashed button with a decorative plus and required handwritten `label`. It accepts native button props and a button ref. Both button components default to `type="button"`. Place the tile in the same grid as the cards to match its row height.
+
+Both components have a base height of `10rem`, which suits a grid of tiles. For a card that holds a line or two, such as one on a board, in a list, or in a thread, pass `size="compact"` (`CardSize`: `"default"` or `"compact"`). A compact card or tile is as tall as its content. To change the base height instead, set `--kraft-card-min-height` on the card or an ancestor; a compact card ignores it.
 
 ```tsx
 import { Card, CardAddTile, Heading, Icon, IconButton } from '@randalvance/kraft-ui';
@@ -228,11 +233,22 @@ import { Card, CardAddTile, Heading, Icon, IconButton } from '@randalvance/kraft
   Track packaging proofs and studio runs.
 </Card>;
 <CardAddTile label="Add workspace" onClick={addWorkspace} />;
+
+<Card size="compact" as="a" href="/threads/csv-export" aria-label="Add CSV export" header="Add CSV export">
+  Waiting on your review
+</Card>;
 ```
 
 ### StickyNote
 
 `StickyNote` renders a handwritten paper note with a curled corner. Use `header` and `footer` for optional slots and `children` for the body. Its five tones are `attention` (yellow, the default), `blush` (pink), `blue`, `sage` (green), and `ochre` (orange). Set `tilt` in degrees per note (default `-2`). The note sits upright when the enclosing theme disables tilt.
+
+The note adds no heading of its own: `header` renders what you give it. When a note needs a heading, pass one in `header` at the level that follows the page outline. `Heading` renders an `h2`, which fits notes on a board directly under the page `h1`. Use `as="h3"` for notes under an `h2`, such as notes in a `CorkBoardColumn`. A level that skips one, such as an `h3` straight after the `h1`, fails axe's `heading-order` check.
+
+```tsx
+<Heading as="h1">Idea board</Heading>
+<StickyNote header={<Heading size="title-sm">Cover ideas</Heading>}>Try the smaller lettering.</StickyNote>
+```
 
 The default `as="article"` accepts rich content, including links and controls. Choose `as="button"` to make the whole note a native button, and use text or other noninteractive phrasing content in its slots. The button defaults to `type="button"`. Native props such as `onClick` and `disabled` and the ref reach the rendered element. Use `selected` for controlled selection, exposed as `aria-pressed`. The visible note text supplies the button's accessible name. If you set `aria-label` or `aria-labelledby`, keep the visible text in the accessible name.
 
@@ -310,7 +326,9 @@ import { Icon, Tag } from '@randalvance/kraft-ui';
 
 `CorkBoardItem` wraps one pinned thing in any layout and draws its `pin` over the top edge. Pass `onMove` and a `label` to make a free item movable by keyboard: it becomes a named tab stop, the arrow keys call `onMove` with the next `{ x, y }`, and Shift moves five steps. `step` sets the distance in pixels (default 8). The item never moves past the top or left edge, the focused item comes to the front, and the board scrolls to follow it. Store the position yourself and pass it back as `x` and `y`. The board does not add pointer dragging; if you add it, keep `onMove` so every move also works without a drag.
 
-`CorkBoardColumn` renders a named `<section>` with a pinned kraft header that stays in view while the board scrolls. `name` is its heading (`headingLevel`, default 3) and names the region. `count` shows a number beside it; pass `countLabel`, such as “3 notes”, for what screen readers hear in its place. `pinTone` colors the header's tack. Size columns with `--kraft-cork-board-column-width` (default `15rem`).
+`CorkBoardColumn` renders a named `<section>` with a pinned kraft header that stays in view while the board scrolls. `name` is its heading and names the region. `count` shows a number beside it; pass `countLabel`, such as “3 notes”, for what screen readers hear in its place. `pinTone` colors the header's tack. Size columns with `--kraft-cork-board-column-width` (default `15rem`).
+
+Set `headingLevel` to match the page outline. The default, 2, fits a board that sits directly under the page `h1`. Use `headingLevel={3}` for a board under an `h2`. A level that skips one, such as an `h3` straight after the `h1`, fails axe's `heading-order` check.
 
 `Pin` draws a tack with a highlight in `tone="red"` (default), `blue`, `green`, or `amber`. It is a decorative span by default; pass `label` to expose it as a named image. `as="button"` makes it a native button that requires a `label`, such as “Unpin the poster proof”, lifts on hover, and has a 28px target. Native props and the ref reach the span or button.
 
@@ -482,6 +500,61 @@ import { Breadcrumb, Button, CollapsibleGroup, FormField, Pager, TagInput, Toolb
 <CollapsibleGroup name="columns" title="Waiting on review" count={3} tone="attention" defaultOpen>…</CollapsibleGroup>;
 ```
 
+### Composer
+
+`Composer` is the prompt box: a red cardboard frame around ruled paper, with key hints, a mic disc, and a send disc inside the frame and a bar for the application's own controls. It wraps one native `<textarea>`. The ref and native textarea props reach it, including `name`, `value` or `defaultValue`, `onChange`, `placeholder`, `required`, `disabled`, and `form`. `className` and `style` size the whole frame, and `inputClassName` and `inputStyle` reach the textarea. Name it with `aria-label`, a `<label>`, or a `FormField`, which also supplies its description and error. The placeholder is written in the hand face.
+
+The paper starts at `rows` lines (2 by default), grows with the text up to `maxRows` lines (7 by default), and then scrolls with its rules.
+
+Enter sends and Shift+Enter adds a line. `sendKey="mod-enter"` (`ComposerSendKey`) sends on Ctrl+Enter or ⌘+Enter instead and leaves Enter to add a line. The send key calls `onSend` with the text. Inside a form, or with the `form` attribute, it also submits that form the way a single-line input does: it presses the form's first submit button, so validation, the button's `onClick`, and `onSubmit` all run, and a disabled submit button holds the form. Blank text is never sent, a held key sends once, and an Enter that confirms an input-method composition is left alone. Call `preventDefault()` in your own `onKeyDown` to take a key over. The composer does not clear the text: empty a controlled `value`, or reset the form.
+
+The keys are shown as `Kbd` hints that follow `sendKey` and are the textarea's accessible description. `hints` replaces them with your own content, such as a translation, and `hints={null}` removes them.
+
+`bar` holds the application's controls, such as a model `Select`, a `Gauge`, a `Stamp`, and folder and branch `Tag`s. `mic` and `send` hold the actions, and an `IconButton` in either is drawn as a disc. The tab order is the textarea, the bar, the mic, and then send. Pressing the frame or a hint moves focus to the textarea; the bar and the actions keep their own presses. The application owns what it puts in these slots: the names, a pressed mic, a send disc that turns blue once there is text, and the stop button that replaces it.
+
+`busy` means the application is working on the last message. The send key is held, the textarea stays editable and is marked `aria-busy`, and a Pinwheel shows beside `busyLabel` (“Working…” by default) in a polite status region. The default hints give way to that status; your own `hints` stay. `disabled` disables the textarea and quiets the frame. Disable the controls in the slots yourself.
+
+The frame rises by a pixel while focus is inside it. The rise follows the theme motion setting and the system preference for reduced motion. The frame, card, and discs stay upright when tilt is on. `ComposerProps` and `ComposerSendKey` are exported.
+
+```tsx
+import { useState } from 'react';
+import { Composer, Icon, IconButton, Stamp, Tag } from '@randalvance/kraft-ui';
+
+function Prompt({ busy, onSend, onStop }: { busy: boolean; onSend: (text: string) => void; onStop: () => void }) {
+  const [draft, setDraft] = useState('');
+  const [yolo, setYolo] = useState(false);
+  const send = () => {
+    if (busy || !draft.trim()) return;
+    onSend(draft);
+    setDraft('');
+  };
+  return <Composer aria-label="Message the agent" placeholder="Write to the agent…" busy={busy}
+    value={draft} onChange={event => setDraft(event.currentTarget.value)} onSend={send}
+    bar={<>
+      <Stamp as="button" size="sm" tone="danger" pressed={yolo} onClick={() => setYolo(!yolo)}>Yolo</Stamp>
+      <Tag variant="paper" leading={<Icon name="folder" />}>lighthouse</Tag>
+      <Tag leading={<Icon name="branch" />}>main</Tag>
+    </>}
+    mic={<IconButton size="sm" aria-label="Dictate"><Icon name="microphone" /></IconButton>}
+    send={busy
+      ? <IconButton variant="danger" aria-label="Stop the agent" onClick={onStop}><Icon name="stop" /></IconButton>
+      : <IconButton variant={draft.trim() ? 'blue' : 'neutral'} aria-label="Send message" onClick={send}><Icon name="send" /></IconButton>} />;
+}
+```
+
+In a form, a submit button in `send` and the send key both submit it:
+
+```tsx
+<form onSubmit={event => {
+  event.preventDefault();
+  start(new FormData(event.currentTarget).get('job'));
+  event.currentTarget.reset();
+}}>
+  <Composer aria-label="Describe the job" name="job" required sendKey="mod-enter" rows={3}
+    send={<IconButton type="submit" variant="blue" aria-label="Start the session"><Icon name="send" /></IconButton>} />
+</form>;
+```
+
 ### Interactive components and compositions
 
 `Checkbox` and `Toggle` are native `<input type="checkbox">` elements, so `name`, `value`, `checked`/`defaultChecked`, `onChange`, `required`, and form submission work as usual. The ref reaches the input; `className` and `style` apply to the surrounding label, which is the whole hit target. Pass the label as `children` (or `aria-label` without visible text) and optional supporting text as `description`, which becomes the input's accessible description. `Checkbox` accepts `indeterminate` for a mixed state; update it when the selection changes. `Toggle` has `role="switch"`: use it for settings that apply immediately, and `Checkbox` for choices submitted with a form.
@@ -578,7 +651,7 @@ import { Inline, Kbd, SearchField } from '@randalvance/kraft-ui';
 
 Choose a form with `variant`:
 
-- `rows` (default): paper rows with a radio mark. `trailing` is not width-capped, so it can hold a count, a badge, or a handwritten `<Text as="span" variant="hand">` note.
+- `rows` (default): paper rows with a radio mark. `trailing` is not width-capped, so it can hold a count, a `Stamp`, or a handwritten `<Text as="span" variant="hand">` note. It sits at the end of the row while the mark, label, and description keep 9rem beside it. In a narrower row or card it moves to its own line under the description, so neither the label nor the trailing content is squeezed.
 - `flat`: plain rows where only the picked row is highlighted, for sort or filter menus.
 - `swatch`: a row of colour swatches. Each option's `swatch` takes any CSS colour, such as `var(--kraft-teal)`.
 - `picture`: picture-only options, such as a portrait picker. Pass decorative content, for example `<Avatar decorative />`, as each option's `picture`.
@@ -834,7 +907,7 @@ The package exports `ProseProps`, `CodeProps`, `CodeBlockProps`, and `Blockquote
 
 ## Icons
 
-`Icon` renders the 29 original single-ink design-system glyphs and 19 additional application glyphs. Its required `name` is an `IconName` union, so unknown names are compile errors. `size` accepts pixels or a CSS length; omitted, it follows the surrounding text (`1em`) or the existing IconButton, Tabs, and list slot sizing. An explicit size overrides slot sizing. SVGs inherit `currentColor`, stay upright and static, and accept native SVG attributes, `className`, `style`, and an `SVGSVGElement` ref. `IconProps`, `IconDefinition`, and generic `NamedIconProps` are exported types.
+`Icon` renders the 32 original single-ink design-system glyphs and 30 additional application glyphs. Its required `name` is an `IconName` union, so unknown names are compile errors. `size` accepts pixels or a CSS length; omitted, it follows the surrounding text (`1em`) or the existing IconButton, Tabs, and list slot sizing. An explicit size overrides slot sizing. SVGs inherit `currentColor`, stay upright and static, and accept native SVG attributes, `className`, `style`, and an `SVGSVGElement` ref. `IconProps`, `IconDefinition`, and generic `NamedIconProps` are exported types.
 
 Icons are decorative (`aria-hidden`) and unfocusable by default. Use `label`, native `aria-label`, or `aria-labelledby` to expose a standalone image with `role="img"`; `label` takes precedence over `aria-label`. Empty labels stay decorative, and explicit `aria-hidden` can hide a named icon. Put actions inside a named Button or IconButton so keyboard operation and visible focus belong to the control.
 
@@ -846,7 +919,7 @@ import { Button, Icon, IconButton } from '@randalvance/kraft-ui';
 <Icon name="pin" size={24} label="Pinned" />;
 ```
 
-The original names are `agent`, `agents`, `background`, `branch`, `check`, `chevron-down`, `code`, `copy`, `factory`, `home`, `inbox`, `kanban`, `knowledge`, `mark`, `mcps`, `memory`, `pinwheel`, `plus`, `pull-requests`, `search`, `send`, `sessions`, `settings`, `share`, `skills`, `stop`, `trash`, `workflows`, and `workspaces`. Additional names are `microphone`, `close`, `pin`, `pencil`, `sync`, `folder`, `file`, `new-file`, `new-folder`, `grip`, `three-dots`, `terminal`, `clock`, `bolt`, `eye`, `link`, `chevron-left` (back), `power`, and `key`. `iconNames` lists the full catalogue.
+The original names are `agent`, `agents`, `background`, `board` (nested squares, for tasks), `branch`, `bulb` (ideas), `check`, `chevron-down`, `clipboard` (artifacts), `code`, `copy`, `factory`, `home`, `inbox`, `kanban`, `knowledge`, `mark`, `mcps`, `memory`, `pinwheel`, `plus`, `pull-requests`, `search`, `send`, `sessions`, `settings`, `share`, `skills`, `stop`, `trash`, `workflows`, and `workspaces`. Additional names are `microphone`, `close`, `pin`, `pencil`, `sync`, `folder`, `file`, `new-file`, `new-folder`, `grip`, `three-dots`, `terminal`, `clock`, `bolt`, `eye`, `link`, `chevron-left` (back), `power`, `key`, `moon` (night mode), `chevron-right`, `sparkle`, `filter`, `graph`, `expand`, `sliders`, `activity`, `ban`, `question`, and `editor` (open in an editor). `iconNames` lists the full catalogue.
 
 The ready-made `Icon` supports runtime name lookup and includes the full catalogue. To tree-shake unused glyphs, import individual definitions and create a local Icon once at module scope. Each definition is named by its camel-cased icon name plus `Icon`, such as `newFileIcon` or `chevronLeftIcon`. The resulting component has the same props and ref support, with `name` restricted to the supplied keys. This requires no registration, provider, network requests, or bundler plugin.
 
@@ -863,7 +936,7 @@ const AppIcon = createIcon({ search: searchIcon, close: closeIcon });
 
 Use `<ThemeProvider theme="night" texture={false} motion={false} tilt={false}>` for a quieter Night interface. The tilt setting controls paper decoration and opt-in Avatar rotation; Sticker marks stay upright. Providers are scoped, can nest, and do not mutate the document. Reduced-motion preferences always disable transitions. Theme selection is explicit: applications choose persistence and system-preference behavior.
 
-CSS variables use the `--kraft-` prefix. Override them on an application scope, for example `style={{ '--kraft-font-sans': 'Your font, sans-serif' } as React.CSSProperties}`. Surfaces provide material-aware ink roles: `--kraft-content-ink`, `--kraft-content-muted`, `--kraft-content-link`, `--kraft-content-faint`, `--kraft-content-danger`, and `--kraft-content-attention`. Use `--kraft-content-danger` for danger text instead of a raw red: it stays readable on paper, kraft, and cardboard in both themes. Nested surfaces and providers reset those roles for their own material/theme. `--kraft-red-2` and `--kraft-blue-2` are readable text inks on paper in both themes; in Night they are light tints. Use `--kraft-blue-deep` for a deep blue edge or face. Icons inside a Badge or Sticker print in the mark's ink. Night kraft uses its readable primary ink for secondary copy. Raw foundation tokens are available from `@randalvance/kraft-ui/tokens.json`. The stylesheet has root token defaults; visual resets and typography are scoped to Kraft components and providers.
+CSS variables use the `--kraft-` prefix. Override them on an application scope, for example `style={{ '--kraft-font-sans': 'Your font, sans-serif' } as React.CSSProperties}`. Surfaces provide material-aware ink roles: `--kraft-content-ink`, `--kraft-content-muted`, `--kraft-content-link`, `--kraft-content-faint`, `--kraft-content-danger`, and `--kraft-content-attention`. Use `--kraft-content-danger` for danger text instead of a raw red: it stays readable on paper, kraft, and cardboard in both themes. Nested surfaces and providers reset those roles for their own material/theme. `--kraft-red-2` and `--kraft-blue-2` are readable text inks on paper in both themes; in Night they are light tints. Use `--kraft-blue-deep` for a deep blue edge or face. Each palette tone has three tokens with Paper and Night values: a face, a deeper cut edge, and an on-colour ink that keeps 4.5:1 on the face. They are named `--kraft-teal-face`, `--kraft-teal-edge`, and `--kraft-on-teal`, and likewise for `ochre`, `violet`, `plum`, `blush`, and `navy`. Use them to paint your own toned pieces. The faces of teal, violet, and plum are deeper than `--kraft-teal`, `--kraft-violet`, and `--kraft-plum` in Paper, because those colours cannot hold a label at 4.5:1 in either ink. Icons inside a Badge or Sticker print in the mark's ink. Night kraft uses its readable primary ink for secondary copy. Raw foundation tokens are available from `@randalvance/kraft-ui/tokens.json`. The stylesheet has root token defaults; visual resets and typography are scoped to Kraft components and providers.
 
 Fonts are application-owned. The default stacks are Fraunces/Georgia, Nunito/system sans, Caveat/cursive, and Courier New/monospace. No remote font requests are made by the library. Storybook demonstrates locally bundled fonts.
 

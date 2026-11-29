@@ -19,6 +19,7 @@
 @import './navigation.css';
 @import './collapsible-group.css';
 @import './tag-input.css';
+@import './composer.css';
 
 .kraft-root { --kraft-content-ink: var(--kraft-ink); --kraft-content-muted: var(--kraft-text-muted-paper); --kraft-content-link: var(--kraft-link-paper); color: var(--kraft-content-ink); background: var(--kraft-desk); font: 400 14px/1.5 var(--kraft-font-sans); --kraft-texture-paper: var(--kraft-pulp-paper); --kraft-texture-board: var(--kraft-pulp-board); --kraft-motion-duration: var(--kraft-dur-hover); --kraft-decoration-angle: -4deg; accent-color: var(--kraft-blue); caret-color: var(--kraft-ink); }
 [data-kraft-theme] { --kraft-texture-paper: var(--kraft-pulp-paper); --kraft-texture-board: var(--kraft-pulp-board); }
@@ -64,7 +65,7 @@
 .kraft-text[data-tone="attention"] { color: var(--kraft-content-attention, var(--kraft-text-attention-paper)); }
 /* Tone inks follow the ground: each paper, kraft, and cardboard context names its own readable set.
    Sage leans the status green toward the ground's ink, further on the darker materials. */
-:root, [data-kraft-theme], .kraft-root, .kraft-surface, .kraft-paper-panel-body, .kraft-tabs[data-panel="paper"] > .kraft-tab-panel, .kraft-card, .kraft-page-header, .kraft-table-scroll, .kraft-app-sheet {
+:root, [data-kraft-theme], .kraft-root, .kraft-surface, .kraft-paper-panel-body, .kraft-tabs[data-panel="paper"] > .kraft-tab-panel, .kraft-card, .kraft-page-header, .kraft-table-scroll, .kraft-app-sheet, .kraft-composer-card {
   --kraft-content-faint: var(--kraft-text-faint-paper); --kraft-content-danger: var(--kraft-text-danger-paper); --kraft-content-attention: var(--kraft-text-attention-paper);
   --kraft-content-sage: color-mix(in srgb, var(--kraft-status-done) 80%, var(--kraft-ink));
 }
@@ -104,6 +105,7 @@
 }
 .kraft-mat[data-tone="amber"] { --kraft-mat-face: var(--kraft-ochre-soft); --kraft-mat-edge: var(--kraft-ochre); }
 .kraft-mat[data-tone="sage"] { --kraft-mat-face: var(--kraft-mat-green); --kraft-mat-edge: var(--kraft-mat-green-2); }
+.kraft-mat[data-tone="red"] { --kraft-mat-face: var(--kraft-mat-red); --kraft-mat-edge: var(--kraft-mat-red-2); }
 .kraft-tape {
   position: absolute;
   z-index: 1;
@@ -180,6 +182,17 @@
 .kraft-button[data-variant="sage"] { --kraft-button-face: var(--kraft-mat-green); --kraft-button-edge: var(--kraft-mat-green-2); }
 .kraft-button[data-variant="danger"] { --kraft-button-face: color-mix(in srgb, var(--kraft-mat-red-2) 85%, var(--kraft-mat-red-3)); --kraft-button-edge: var(--kraft-mat-red-3); --kraft-button-ink: var(--kraft-white); }
 .kraft-button[data-variant="attention"] { --kraft-button-face: var(--kraft-attention); --kraft-button-edge: var(--kraft-highlighter-2); --kraft-button-ink: var(--kraft-on-attention); }
+/* The palette tones. Each has a face that carries its own ink in both themes, a deeper cut edge, and that ink.
+   Their pulp prints only the fibres that deepen the label's contrast: the dark ones under light ink (multiply), the light ones under dark ink (screen).
+   Most of these inks change sides between Paper and Night, so each theme names its own blends. */
+:root, [data-kraft-theme="paper"] { --kraft-button-ochre-texture-blend: screen; --kraft-button-teal-texture-blend: multiply; --kraft-button-violet-texture-blend: multiply; --kraft-button-plum-texture-blend: multiply; --kraft-button-blush-texture-blend: screen; --kraft-button-navy-texture-blend: multiply; }
+[data-kraft-theme="night"] { --kraft-button-ochre-texture-blend: multiply; --kraft-button-teal-texture-blend: screen; --kraft-button-violet-texture-blend: screen; --kraft-button-plum-texture-blend: screen; --kraft-button-blush-texture-blend: multiply; --kraft-button-navy-texture-blend: multiply; }
+.kraft-button[data-variant="ochre"] { --kraft-button-face: var(--kraft-ochre-face); --kraft-button-edge: var(--kraft-ochre-edge); --kraft-button-ink: var(--kraft-on-ochre); background-blend-mode: normal, var(--kraft-button-ochre-texture-blend, normal), normal; }
+.kraft-button[data-variant="teal"] { --kraft-button-face: var(--kraft-teal-face); --kraft-button-edge: var(--kraft-teal-edge); --kraft-button-ink: var(--kraft-on-teal); background-blend-mode: normal, var(--kraft-button-teal-texture-blend, normal), normal; }
+.kraft-button[data-variant="violet"] { --kraft-button-face: var(--kraft-violet-face); --kraft-button-edge: var(--kraft-violet-edge); --kraft-button-ink: var(--kraft-on-violet); background-blend-mode: normal, var(--kraft-button-violet-texture-blend, normal), normal; }
+.kraft-button[data-variant="plum"] { --kraft-button-face: var(--kraft-plum-face); --kraft-button-edge: var(--kraft-plum-edge); --kraft-button-ink: var(--kraft-on-plum); background-blend-mode: normal, var(--kraft-button-plum-texture-blend, normal), normal; }
+.kraft-button[data-variant="blush"] { --kraft-button-face: var(--kraft-blush-face); --kraft-button-edge: var(--kraft-blush-edge); --kraft-button-ink: var(--kraft-on-blush); background-blend-mode: normal, var(--kraft-button-blush-texture-blend, normal), normal; }
+.kraft-button[data-variant="navy"] { --kraft-button-face: var(--kraft-navy-face); --kraft-button-edge: var(--kraft-navy-edge); --kraft-button-ink: var(--kraft-on-navy); background-blend-mode: normal, var(--kraft-button-navy-texture-blend, normal), normal; }
 .kraft-button[data-size="sm"] { min-height: 28px; padding: 5px 10px; font-size: 12px; }
 .kraft-button[data-size="lg"] { min-height: 44px; padding: 12px 16px; }
 .kraft-button:where(:hover:enabled:not([aria-pressed="true"])) { transform: translate(-1px, -1px); box-shadow: 3px 4px 0 var(--kraft-button-edge), 6px 9px 10px var(--kraft-amb); }
@@ -239,6 +252,12 @@
 .kraft-badge[data-tone="sage"], .kraft-sticker[data-tone="sage"] { --kraft-sticker-face: var(--kraft-st-green); --kraft-sticker-ink: var(--kraft-white); }
 .kraft-badge[data-tone="danger"], .kraft-sticker[data-tone="danger"] { --kraft-sticker-face: var(--kraft-st-red); --kraft-sticker-ink: var(--kraft-white); }
 .kraft-badge[data-tone="attention"], .kraft-sticker[data-tone="attention"] { --kraft-sticker-face: var(--kraft-attention); --kraft-sticker-ink: var(--kraft-on-attention); }
+.kraft-badge[data-tone="ochre"], .kraft-sticker[data-tone="ochre"] { --kraft-sticker-face: var(--kraft-ochre-face); --kraft-sticker-ink: var(--kraft-on-ochre); }
+.kraft-badge[data-tone="teal"], .kraft-sticker[data-tone="teal"] { --kraft-sticker-face: var(--kraft-teal-face); --kraft-sticker-ink: var(--kraft-on-teal); }
+.kraft-badge[data-tone="violet"], .kraft-sticker[data-tone="violet"] { --kraft-sticker-face: var(--kraft-violet-face); --kraft-sticker-ink: var(--kraft-on-violet); }
+.kraft-badge[data-tone="plum"], .kraft-sticker[data-tone="plum"] { --kraft-sticker-face: var(--kraft-plum-face); --kraft-sticker-ink: var(--kraft-on-plum); }
+.kraft-badge[data-tone="blush"], .kraft-sticker[data-tone="blush"] { --kraft-sticker-face: var(--kraft-blush-face); --kraft-sticker-ink: var(--kraft-on-blush); }
+.kraft-badge[data-tone="navy"], .kraft-sticker[data-tone="navy"] { --kraft-sticker-face: var(--kraft-navy-face); --kraft-sticker-ink: var(--kraft-on-navy); }
 /* Printed marks are single ink: a glyph on a badge or sticker prints in the mark's ink, so an accent-coloured icon cannot vanish into a face of the same hue. */
 .kraft-badge .kraft-icon, .kraft-sticker .kraft-icon { color: var(--kraft-sticker-ink); }
 .kraft-sticker { transform: none; min-height: 40px; padding: 10px 14px; box-shadow: var(--kraft-sticker); }

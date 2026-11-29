@@ -2,7 +2,7 @@ import { createRef } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { Card, CardAddTile } from '../src';
+import { Avatar, Card, CardAddTile } from '../src';
 
 describe('Card', () => {
   it('renders the paper slots in a native article and forwards its ref and native props', () => {
@@ -75,6 +75,36 @@ describe('Card', () => {
     expect(pin).toHaveBeenCalledTimes(2);
   });
 
+  it('takes any node in the media slot, whichever element carries the action', () => {
+    render(<>
+      <Card media={<Avatar initial="A" alt="Archivist" />} header="Archivist" />
+      <Card as="a" href="#curator" aria-label="Edit Curator" media={<Avatar initial="C" alt="Curator" />} header="Curator" />
+      <Card as="button" aria-label="Select Printer" media={<Avatar initial="P" alt="Printer" />} header="Printer" />
+    </>);
+    for (const name of ['Archivist', 'Curator', 'Printer']) expect(screen.getByRole('img', { name })).toBeVisible();
+    const link = screen.getByRole('link', { name: 'Edit Curator' });
+    expect(link).not.toHaveAttribute('media');
+    expect(link).not.toContainElement(screen.getByRole('img', { name: 'Curator' }));
+  });
+
+  it('marks a compact card on its frame, whichever element carries the action', () => {
+    render(<>
+      <Card header="Workspace" />
+      <Card size="compact" header="Thread" />
+      <Card as="a" href="#factory" aria-label="Open factory" size="compact" header="Factory" />
+      <Card as="button" aria-label="Open artifact" size="compact" header="Artifact" />
+    </>);
+    const [base, ...compact] = screen.getAllByRole('article');
+    expect(base).not.toHaveAttribute('data-size');
+    expect(compact).toHaveLength(3);
+    for (const frame of compact) {
+      expect(frame).toHaveAttribute('data-size', 'compact');
+      expect(frame).not.toHaveAttribute('size');
+    }
+    expect(screen.getByRole('link', { name: 'Open factory' })).not.toHaveAttribute('size');
+    expect(screen.getByRole('button', { name: 'Open artifact' })).not.toHaveAttribute('size');
+  });
+
   it('server-renders every variant and its associated action name', () => {
     const html = renderToString(<>
       <Card header="Studio" />
@@ -104,5 +134,13 @@ describe('CardAddTile', () => {
     expect(tile.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     fireEvent.click(tile);
     expect(add).toHaveBeenCalledOnce();
+  });
+
+  it('marks a compact tile and leaves the base tile unmarked', () => {
+    render(<><CardAddTile label="Add workspace" /><CardAddTile size="compact" label="Add thread" /></>);
+    expect(screen.getByRole('button', { name: 'Add workspace' })).not.toHaveAttribute('data-size');
+    const tile = screen.getByRole('button', { name: 'Add thread' });
+    expect(tile).toHaveAttribute('data-size', 'compact');
+    expect(tile).not.toHaveAttribute('size');
   });
 });

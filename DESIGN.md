@@ -42,6 +42,24 @@ colors:
   plum: "#8d4f75"
   attention: "#f0c24a"
   on-attention: "#2a2219"
+  ochre-face: "#c7935a"
+  ochre-edge: "#9a692f"
+  on-ochre: "#2a2219"
+  teal-face: "#1b656f"
+  teal-edge: "#0f4a52"
+  on-teal: "#ffffff"
+  violet-face: "#6b4b90"
+  violet-edge: "#4a296b"
+  on-violet: "#ffffff"
+  plum-face: "#814469"
+  plum-edge: "#5d2348"
+  on-plum: "#ffffff"
+  blush-face: "#e8a9a2"
+  blush-edge: "#ba7e78"
+  on-blush: "#2a2219"
+  navy-face: "#2a4070"
+  navy-edge: "#15274f"
+  on-navy: "#ffffff"
   highlighter: "#fff0a0"
   highlighter-2: "#d9b84a"
   tape: "#f1e3a6b8"
@@ -213,6 +231,42 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.radius-4}"
     padding: "8px 14px"
+  button-ochre:
+    backgroundColor: "{colors.ochre-face}"
+    textColor: "{colors.on-ochre}"
+    typography: "{typography.label}"
+    rounded: "{rounded.radius-4}"
+    padding: "8px 14px"
+  button-teal:
+    backgroundColor: "{colors.teal-face}"
+    textColor: "{colors.on-teal}"
+    typography: "{typography.label}"
+    rounded: "{rounded.radius-4}"
+    padding: "8px 14px"
+  button-violet:
+    backgroundColor: "{colors.violet-face}"
+    textColor: "{colors.on-violet}"
+    typography: "{typography.label}"
+    rounded: "{rounded.radius-4}"
+    padding: "8px 14px"
+  button-plum:
+    backgroundColor: "{colors.plum-face}"
+    textColor: "{colors.on-plum}"
+    typography: "{typography.label}"
+    rounded: "{rounded.radius-4}"
+    padding: "8px 14px"
+  button-blush:
+    backgroundColor: "{colors.blush-face}"
+    textColor: "{colors.on-blush}"
+    typography: "{typography.label}"
+    rounded: "{rounded.radius-4}"
+    padding: "8px 14px"
+  button-navy:
+    backgroundColor: "{colors.navy-face}"
+    textColor: "{colors.on-navy}"
+    typography: "{typography.label}"
+    rounded: "{rounded.radius-4}"
+    padding: "8px 14px"
   button-sm:
     rounded: "{rounded.radius-4}"
     padding: "5px 10px"
@@ -310,9 +364,19 @@ Warm paper neutrals and earthy material faces support a small set of printed acc
 ### Secondary
 
 - **Mat green / sage** distinguishes the sage button; **st-green** supplies the separate badge and sticker face.
-- **Mat red** provides the danger button's face and edge. The raised face blends mat-red-2 with mat-red-3 to keep white ink readable over texture. **st-red** provides the danger badge and sticker face.
+- **Mat red** provides the danger button's face and edge. The raised face blends mat-red-2 with mat-red-3 to keep white ink readable over texture. Mat red itself is the cardboard frame around the `Composer`, with mat-red-2 as its cut edge; it is never a text ground. `Mat` cuts the same cardboard with `tone="red"`, and its words stay on the inset paper sheet. **st-red** provides the danger badge and sticker face.
 - **Green** is lifted in Night so a green dot stays at least 3:1 against a highlighted (picked) row.
-- **Red, green, amber, ochre, teal, violet, plum, blush, marker, and highlighter** remain available palette tokens. Their presence does not introduce additional component variants.
+- **Red, green, amber, marker, and highlighter** remain available palette tokens. Their presence does not introduce additional component variants.
+
+### Palette tones
+
+Ochre, teal, violet, plum, blush, and navy are identity colours: one per workspace, rail tile, note, or model chip. They carry no status, so a piece says what its colour means in words. Buttons, icon buttons, badges, and stickers take them beside the five shared tones; cards, rail tiles, and collapsible groups already did.
+
+- Each tone has three tokens with Paper and Night values: **`-face`**, **`-edge`**, and **`on-`**, as in `teal-face`, `teal-edge`, and `on-teal`. The face carries the on-colour ink at 4.5:1 or better under the mark gloss and the face light, the edge is a deeper cut of the same hue, and one face serves the button, the badge, and the sticker.
+- A face equals the palette colour wherever that colour already carries an ink. Paper teal, violet, and plum are deepened to the depth of blue so they hold white ink, because the raw colours reach 4.5:1 in neither ink. Navy takes the `blue-deep` values.
+- The ink changes sides with the theme. Teal, violet, and plum print white on a deep face in Paper and dark ink on a light face in Night, as blue does. Ochre and blush print dark ink on a light face in Paper and white on a deep face in Night. Navy prints white in both.
+- A toned button prints only the pulp fibres that deepen its label's contrast: the dark ones under light ink and the light ones under dark ink. Paper blue drops its light fibres for the same reason.
+- Night blush sits close to the danger sticker's red. Keep a blush piece away from a danger mark where the two could be confused, or give it a word.
 
 ### Neutral
 
@@ -372,7 +436,8 @@ Depth is structural: a crisp material edge sits beneath a face, followed by a di
 - **lift-paper-1 / 2 / 3:** increasing paper depth, used by non-cardboard Surface elevations.
 - **lift-board:** cardboard Surface depth; cardboard retains this shadow at nonzero elevations.
 - **lift-board-sm / up and press-board:** the structural vocabulary reflected by button rest, hover, and press treatments, with the button's own variant edge color.
-- **lift-mat / frame, press-paper, and recess:** available foundation depth tokens; they do not imply further components.
+- **lift-frame and recess:** the depth of the `Composer` frame and the inset of the card set into it.
+- **lift-mat and press-paper:** available foundation depth tokens; they do not imply further components.
 - **sticker / sticker-s / sticker-on:** zero-offset cut outlines, not cast shadows. Badge uses the small cut; Sticker uses the standard cut.
 
 **The Cut-edge Rule.** Light comes from the top left. Structural edges and cast shadows travel down and right; sticker outlines never become cast shadows.
@@ -391,9 +456,9 @@ Surface outlines lightly mix the material edge with transparency. Raised buttons
 
 ### Buttons
 
-`Button` has neutral, blue, sage, danger, and attention card variants in sm, md, and lg sizes. Raised buttons lift on hover and travel down and right during activation. `ghost`, `text`, and `dashed` are flat by default and show a paper tint on hover. Text actions can use danger ink. A persistent `aria-pressed="true"` has a flat face and inset ink ring, with the same label alignment as its neighbors. The `leading` slot spaces a decorative glyph before the label. Labels stay on one line by default and flow within the available width with `wrap`. Focus draws an offset ink outline. Disabled controls use muted ink. Loading keeps the label, shows a small Pinwheel in place of the leading icon, disables activation, and announces the busy state.
+`Button` has neutral, blue, sage, danger, and attention card variants, and ochre, teal, violet, plum, blush, and navy palette variants, in sm, md, and lg sizes. A palette variant gives a piece its own colour and carries no status. Raised buttons lift on hover and travel down and right during activation. `ghost`, `text`, and `dashed` are flat by default and show a paper tint on hover. Text actions can use danger ink. A persistent `aria-pressed="true"` has a flat face and inset ink ring, with the same label alignment as its neighbors. The `leading` slot spaces a decorative glyph before the label. Labels stay on one line by default and flow within the available width with `wrap`. Focus draws an offset ink outline. Disabled controls use muted ink. Loading keeps the label, shows a small Pinwheel in place of the leading icon, disables activation, and announces the busy state.
 
-`IconButton` requires an accessible label. Small icon buttons are 28×28px with 16px glyphs, and larger sizes use 20px glyphs. `bare` keeps the hit area and removes the resting card face. The optional corner `badge` holds an upright count sticker. During loading, the busy mark replaces the action icon and the corner badge stays visible.
+`IconButton` requires an accessible label. Small icon buttons are 28×28px with 16px glyphs, and larger sizes use 20px glyphs. It takes the same eleven card variants as `Button`. `bare` keeps the hit area and removes the resting card face. The optional corner `badge` holds an upright count sticker. During loading, the busy mark replaces the action icon and the corner badge stays visible.
 
 **The Dependable Press Rule.** Raised buttons depress toward their cut edge during activation. Persistent toggles flatten in place. Buttons and stickers stay upright.
 
@@ -411,9 +476,15 @@ Both wrap the input in a label so the box and its text form one target. Focus dr
 
 `FormField` places a bold label and a short handwritten hint above one native control. A validation message sits below it in red ink while the control gains a dashed red lower edge. The label names the control; hints and errors describe it, and an error also sets its invalid state. Applications decide when validation appears. A field can be used without the wrapper when an external label or accessible name is supplied.
 
+### Composer
+
+`Composer` is the one place a piece is set into another rather than laid on it. The frame is mat-red cardboard with the board texture, a 1.5px mat-red-2 edge, the 7px `stroke-frame` width, radius 10, and the lift-frame shadow. The card inside is the whitest paper, **card**, with the paper texture, radius 4, and the recess shadow. Its 1px edge is the frame's cut edge leaned 45% toward the ink, so it keeps 3:1 against the card at night, when the edge alone is as dark as the paper. The card is its own paper for the ink roles, so the frame can lie on the desk, paper, kraft, or cardboard. Text is 15px sans on 28px rules in **rule**, printed on the textarea so they scroll with it. The placeholder is 20px handwriting in the card's readable faint ink, because the plain faint token falls under 4.5:1 on the night card's lighter fibres.
+
+The foot holds the application's bar at the start. At the end sit a handwritten busy status beside a small Pinwheel, the key hints as small keycaps with handwritten words in secondary ink, and the mic and send discs. In a narrow column the end drops below the bar. Focus in the textarea draws the ink outline around the whole frame. While focus is anywhere inside, the frame sits 1px higher and its cut edge deepens by the same amount, so it does not shift when focus moves from the text to a disc. A disabled composer mixes the frame toward the quiet paper, lays it flat, and loses the recess. An invalid one has the dashed red lower edge of other fields. The frame, card, and discs never tilt; a stamp in the bar does.
+
 ### Radio choices and select
 
-`RadioGroup` lays native radio inputs on individual paper rows. The chosen row carries a highlighter face and a filled ink dot, so its state remains legible without colour. Descriptions sit below their option labels and are announced separately. The group name comes from a visible fieldset legend. Native arrow navigation, validation, and form submission remain intact. With `columns` the rows become equal-width cards in a grid; horizontal rows share the width equally. The flat form drops the paper from every row except the picked one, which keeps the highlighter face and dot. On the picked row the description prints in ink, because muted ink falls below 4.5:1 on the Night highlighter. The trailing slot takes as much room as its content needs, so a handwritten note can sit at the end of a row.
+`RadioGroup` lays native radio inputs on individual paper rows. The chosen row carries a highlighter face and a filled ink dot, so its state remains legible without colour. Descriptions sit below their option labels and are announced separately. The group name comes from a visible fieldset legend. Native arrow navigation, validation, and form submission remain intact. With `columns` the rows become equal-width cards in a grid; horizontal rows share the width equally. The flat form drops the paper from every row except the picked one, which keeps the highlighter face and dot. On the picked row the description prints in ink, because muted ink falls below 4.5:1 on the Night highlighter. The trailing slot takes as much room as its content needs, so a handwritten note can sit at the end of a row. The description wraps before the trailing content does, and when a row or card cannot hold both side by side, the trailing content moves to its own line below the description at the end edge.
 
 Swatch and picture forms show no option text. The radio is named by `aria-label` rather than a clipped label. A picked swatch or picture gets a sheet-coloured gap and an ink ring, focus outlines the whole 44px target separately, and a disabled swatch is struck through and faded. In forced colours the ring becomes a Highlight outline and swatches keep their colour.
 
@@ -507,7 +578,7 @@ Meters draw status inks on the same cut backing as `StatusDot`: white in Paper a
 
 ### Badges and stickers
 
-`Badge` is a compact printed mark, neutral by default. `Sticker` is a larger cut-out, blue and round by default, with round, pill, and square shape choices and no decorative rotation. Both share neutral, blue, sage, danger, and attention tones. They are spans rather than controls; `Sticker` can be marked decorative to hide it from assistive technology. All sticker shapes stay upright, independent of theme-level tilt. Round stickers have a fixed 64px diameter set by `--kraft-sticker-size`; use pills for longer labels. Marks print in a single ink: an icon on a badge or sticker takes the mark's ink, so an accent-colored glyph, such as an attention-yellow one, cannot disappear into a face of the same hue.
+`Badge` is a compact printed mark, neutral by default. `Sticker` is a larger cut-out, blue and round by default, with round, pill, and square shape choices and no decorative rotation. Both share neutral, blue, sage, danger, and attention tones and the six palette tones, each printed in the tone's own on-colour ink. They are spans rather than controls; `Sticker` can be marked decorative to hide it from assistive technology. All sticker shapes stay upright, independent of theme-level tilt. Round stickers have a fixed 64px diameter set by `--kraft-sticker-size`; use pills for longer labels. Marks print in a single ink: an icon on a badge or sticker takes the mark's ink, so an accent-colored glyph, such as an attention-yellow one, cannot disappear into a face of the same hue.
 
 ## Do's and Don'ts
 
