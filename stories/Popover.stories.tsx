@@ -17,5 +17,11 @@ export const Default: Story = { play: async ({ canvasElement }) => {
   await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
   await expect(trigger).toHaveFocus();
 } };
-export const Open: Story = { args: { defaultOpen: true } };
+export const Open: Story = { args: { defaultOpen: true }, play: async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const trigger = canvas.getByRole('button', { name: 'Show context' }).getBoundingClientRect();
+  const popup = canvas.getByRole('dialog', { name: 'Context window' }).getBoundingClientRect();
+  await expect(popup.top).toBeGreaterThanOrEqual(trigger.bottom);
+  await expect(Math.abs(popup.left - trigger.left)).toBeLessThan(1);
+} };
 export const Night: Story = { ...Open, globals: { theme: 'night' } };

@@ -16,8 +16,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = { play: async ({ canvasElement, args }) => {
   const canvas = within(canvasElement);
-  await userEvent.click(canvas.getByRole('combobox', { name: 'Workspace' }));
+  const trigger = canvas.getByRole('combobox', { name: 'Workspace' });
+  await userEvent.click(trigger);
   const listbox = canvas.getByRole('listbox');
+  const popup = listbox.getBoundingClientRect();
+  await expect(popup.top).toBeGreaterThanOrEqual(trigger.getBoundingClientRect().bottom);
+  await expect(popup.width).toBeGreaterThanOrEqual(trigger.getBoundingClientRect().width - 1);
   await userEvent.click(within(listbox).getByRole('option', { name: 'Orbit Billing' }));
   await expect(args.onValueChange).toHaveBeenCalledWith('orbit', options[2]);
   await expect(canvas.getByRole('combobox', { name: 'Workspace' })).toHaveTextContent('Orbit Billing');
