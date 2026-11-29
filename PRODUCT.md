@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-React 18 and 19 with TypeScript. An installable npm package with an explicitly imported stylesheet and CSS custom properties. No Tailwind or CSS-in-JS requirement.
+React 19 with TypeScript. An installable npm package with an explicitly imported stylesheet and CSS custom properties. No Tailwind or CSS-in-JS requirement.
 
 ## Users
 
