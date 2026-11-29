@@ -24,5 +24,9 @@ export const Default: Story = { play: async ({ canvasElement, args }) => {
   await expect(args.onAction).toHaveBeenCalledWith('duplicate', items[1]);
   await expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
 } };
-export const Open: Story = { args: { defaultOpen: true } };
+export const Open: Story = { args: { defaultOpen: true }, play: async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const trigger = canvas.getByRole('button', { name: 'Session actions' }).getBoundingClientRect();
+  await expect(canvas.getByRole('menu').getBoundingClientRect().top).toBeGreaterThanOrEqual(trigger.bottom);
+} };
 export const Night: Story = { ...Open, globals: { theme: 'night' } };

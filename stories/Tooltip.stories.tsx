@@ -29,7 +29,14 @@ export const Default: Story = { play: async ({ canvasElement }) => {
   await expect(trigger).toHaveFocus();
 } };
 export const Open: Story = { args: { defaultOpen: true } };
-export const Right: Story = { args: { side: 'right', defaultOpen: true } };
+export const Right: Story = { args: { side: 'right', defaultOpen: true }, play: async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const trigger = canvas.getByRole('button', { name: 'New session' }).getBoundingClientRect();
+  const tip = (await canvas.findByRole('tooltip')).getBoundingClientRect();
+  await expect(tip.left).toBeGreaterThanOrEqual(trigger.right);
+  await expect(tip.top).toBeLessThan(trigger.bottom);
+  await expect(tip.bottom).toBeGreaterThan(trigger.top);
+} };
 export const Grouped: Story = { render: () => <TooltipProvider delayDuration={0}><Inline gap={8}>
   <Tooltip trigger={<IconButton aria-label="New session">{plus}</IconButton>} content="Start a new session" />
   <Tooltip trigger={<IconButton aria-label="Search sessions">{search}</IconButton>} content="Find a session" />
