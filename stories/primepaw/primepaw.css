@@ -20,7 +20,6 @@
 .pp-user-note > * { max-inline-size: min(600px, 80%); }
 .pp-agent-line { max-inline-size: 780px; }
 .pp-composer { position: sticky; inset-block-end: 0; }
-.pp-composer .kraft-textarea, .pp-composer textarea { inline-size: 100%; }
 .pp-slip { max-inline-size: 780px; position: relative; }
 .pp-slip-actions { border-block-start: 1px dashed var(--kraft-edge); padding-block-start: 12px; }
 .pp-dot { display: inline-block; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--kraft-ink); }
@@ -61,7 +60,5 @@
 .pp-setup-step { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: start; padding-block: 16px; border-block-end: 1px dashed var(--kraft-edge); }
 .pp-setup-step-body { grid-column: 2 / -1; }
 
-/* Board cards and list cards are as tall as their content. */
-.kraft-app-board .kraft-card, .pp-compact-cards .kraft-card { --kraft-card-min-height: 0; }
 .pp-nowrap { white-space: nowrap; }
 .pp-inbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; align-items: start; }

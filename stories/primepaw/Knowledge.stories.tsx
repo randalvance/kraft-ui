@@ -4,7 +4,6 @@ import {
   Heading, Icon, IconButton, Inline, Kbd, Pin, Prose, SearchField, SegmentedControl, Select, Stack, StatusSticker,
   StickyNote, Surface, Tag, TagInput, Text, Toolbar, ToolbarGroup, TreeView, type StickyNoteTone, type TreeNode,
 } from '../../src';
-import { PpIcon } from './icons';
 import { night, PageTitle, PrimepawShell } from './shell';
 
 const meta = {
@@ -38,7 +37,7 @@ const kbTree: TreeNode[] = [
 
 function KnowledgeBoard() {
   return <Stack gap={12}>
-    <SearchField aria-label="Search notes" placeholder="Search notes…" icon={<PpIcon name="filter" />} />
+    <SearchField aria-label="Search notes" placeholder="Search notes…" icon={<Icon name="filter" />} />
     <Inline justify="between" align="center">
       <Text variant="label-sm">TEAM-KB</Text>
       <Inline gap={2}>
@@ -69,13 +68,13 @@ function Knowledge() {
   const toolbar = <Toolbar label="Note tools">
     <ToolbarGroup label="Repository">
       <Button size="sm" leading={<Icon name="sync" />}>Sync <Badge tone="danger" size="count">2</Badge></Button>
-      <IconButton size="sm" aria-label="View options"><PpIcon name="sliders" /></IconButton>
+      <IconButton size="sm" aria-label="View options"><Icon name="sliders" /></IconButton>
     </ToolbarGroup>
     <ToolbarGroup label="Views">
       <Button size="sm" leading={<Icon name="file" />} aria-pressed>Note</Button>
-      <Button size="sm" leading={<PpIcon name="graph" />}>Graph</Button>
-      <Button size="sm" leading={<PpIcon name="sparkle" />}>Ask AI</Button>
-      <IconButton size="sm" aria-label="Focus mode"><PpIcon name="expand" /></IconButton>
+      <Button size="sm" leading={<Icon name="graph" />}>Graph</Button>
+      <Button size="sm" leading={<Icon name="sparkle" />}>Ask AI</Button>
+      <IconButton size="sm" aria-label="Focus mode"><Icon name="expand" /></IconButton>
     </ToolbarGroup>
     <ToolbarGroup label="Create" align="end">
       <Button size="sm" variant="blue" leading={<Icon name="plus" />}>New note</Button>

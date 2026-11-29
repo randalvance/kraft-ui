@@ -8,9 +8,8 @@ The prototype was asked for at `mockups/prototype/primepaw`. That path does not 
 
 | File | What |
 | --- | --- |
-| `stories/primepaw/shell.tsx` | `PrimepawShell` (`AppShell` + `RailTile` rail), plus the stand-ins built here for missing components: `Composer`, `PermissionSlip`, `UserNote`, `AgentLine`, `JarvisDock` and `PageTitle`. |
+| `stories/primepaw/shell.tsx` | `PrimepawShell` (`AppShell` + `RailTile` rail), `PrimepawComposer` (Kraft UI's `Composer` with the session settings in its bar), plus the stand-ins built here for missing components: `PermissionSlip`, `UserNote`, `AgentLine`, `JarvisDock` and `PageTitle`. |
 | `stories/primepaw/boards.tsx` | The two cardboard boards: `SessionsBoard` (sessions grouped by workspace) and `ThreadsBoard` (Jarvis, factories and threads). |
-| `stories/primepaw/icons.tsx` | `PpIcon`, made with `createIcon`, for the glyphs the `Icon` set does not have yet. |
 | `stories/primepaw/primepaw.css` | Layout glue only: grids, the thread column and the full-bleed frame. It sets no colours or materials of its own and uses only `--kraft-*` tokens. |
 | `stories/primepaw/*.stories.tsx` | 24 screens in Storybook under **Primepaw/**, most of them with a `(night)` story as well. |
 
@@ -66,14 +65,14 @@ These are mostly states of the screens above, or illustration and animation work
 | Thread cards and factory cards on Home | `Card as="a"`, `StatusSticker`, `Badge size="count"` | Good |
 | Capsule (agent turn plate) | `CollapsibleGroup` + `Timeline` | Approximate; see `Capsule` below |
 | User message slip | `Surface material="kraft"` | Approximate; see `ChatMessage` below |
-| Composer | `Mat` + `Textarea variant="ruled"` + `Tag` + `Gauge` + `Stamp as="button"` + `IconButton` | Approximate; see `Composer` below |
+| Composer | `Composer` with `bar` (`Tag`, `Gauge`, `Stamp as="button"`), `mic` and `send` | Good; the model chip with effort bars is still a plain `Tag` (see `ModelChip` below) |
 | Permission slip | `Mat tone="amber"` + `Tape` + `CodeBlock` + `Tag` + `Button`s | Approximate; see `PermissionSlip` below |
-| Question sheet | `Dialog` + `Tabs` + `RadioGroup columns={3}` | Approximate; see `QuestionSheet` below |
+| Question sheet | `Dialog` + `Tabs` + `RadioGroup columns={3}`, with a `Stamp` in the recommended option's `trailing` | Approximate; see `QuestionSheet` below |
 | Artifact chips in the thread | `Card as="button"` | Good |
 | Artifacts clipboard, side chat | `Drawer` + `Tabs` / `Textarea` | Approximate; see `Clipboard`, `SideChat` below |
 | Session toolbar (tasks, terminal, PRs…) | `Toolbar` / `ToolbarGroup` + `IconButton variant="bare"` | Good, but no per-icon count badges are shown |
 | Page titles with a handwritten tally | `Heading size="title"` + `Text variant="hand"` (`PageTitle`) | Good |
-| Agent / workspace / skill / board cards | `Card` (`media`, `header`, `corner`, `footer`, `tone`, `off`), `CardAddTile` | Exact |
+| Agent / workspace / skill / board cards | `Card` (`as="a"`, `media`, `header`, `corner`, `footer`, `tone`, `off`, `size="compact"`), `CardAddTile` | Exact |
 | Agent edit page | `PageHeader`, `FormSection`, `Textarea`, `RadioGroup variant="flat"`, `Toggle labelSide="start"`, `CheckboxGroup` | Exact |
 | BUILT-IN / PLUGIN / STDIO / JIRA labels | `Stamp size="sm"` | Good |
 | Filter chips ("Show: All · On · Off…") | `ToggleChips` / `SegmentedControl variant="chips"` with `count` | Exact |
@@ -97,18 +96,13 @@ These are mostly states of the screens above, or illustration and animation work
 
 These are listed from most to least needed. Each says what the prototype does, what stands in for it now, and a suggested API.
 
-### 1. `Composer` (with `ModelChip` and `YoloStamp`)
+### 1. `ModelChip` and `YoloStamp`
 
-Used on every session and on Home. It is a red-matted card with a ruled field, a row of chips (model with effort bars, context gauge, YOLO stamp, workspace, branch), key hints, a mic disc that latches red while recording with a sound trace, and a send disc.
+`Composer` now ships, so the Primepaw composer is the library component with the session settings in its `bar`. Two pieces of that bar are still stand-ins:
 
-- **Stand-in now:** `Composer` in `shell.tsx`, built from `Mat tone="kraft"`, `Textarea`, `Tag`, `Gauge`, `Stamp` and `IconButton`.
-- **Gaps:**
-  - `Mat` has no red tone.
-  - There is no model chip with effort bars.
-  - There is no recording state.
-  - The ruled placeholder isn't handwritten.
-- **API:** `<Composer value onValueChange onSubmit placeholder settings={ReactNode} recording onRecordingChange submitLabel />`, plus `<ModelChip model effort={0..4} />` and `<YoloStamp pressed onPressedChange />`.
-- **Also:** add `tone="red"` to `Mat`.
+- **`ModelChip`:** the model name with effort bars (0–4) that opens the model and effort picker. Stand-in now: a kraft `Tag`.
+- **`YoloStamp`:** the YOLO toggle drawn as a stamp. `Stamp as="button" pressed` covers the look; a named component would fix its wording and tone.
+- **API:** `<ModelChip model effort={0..4} onClick />` and `<YoloStamp pressed onPressedChange />`.
 
 ### 2. `PermissionSlip`
 
@@ -121,9 +115,9 @@ This is the approval card: "May I run this?", the tool, the command, the consequ
 
 An agent's questions, one tab per question. Each option is a large card with a note under it, at most one carries a "Recommended" ribbon, and a "Question 1 of 3" pager sits beside Next and Submit.
 
-- **Stand-in now:** `Dialog` + `Tabs` + `RadioGroup`, with "Recommended" put into the option label.
+- **Stand-in now:** `Dialog` + `Tabs` + `RadioGroup`, with a `Recommended` `Stamp` in the option's `trailing` slot.
 - **API:** `<QuestionSheet asker questions={[{ id, title, context, options: [{ value, label, description, recommended }] }]} onSubmit />`.
-- **Smaller addition:** a `recommended` ribbon on `RadioOption` alone would close most of the gap.
+- **Smaller addition:** a corner `recommended` ribbon on `RadioOption` would match the prototype more closely than the trailing stamp.
 
 ### 4. `Capsule`
 
@@ -215,12 +209,13 @@ The Kanban card: workspace dot, ticket key, handwritten title, agent sticker and
 
 ## Library issues found while rebuilding
 
-1. **`Card as="a"` cannot take `media`.** `LinkCardProps` keeps the native anchor `media` attribute (a string), so TypeScript rejects a `ReactNode` `media` slot. The likely fix is to omit `media` from the native anchor props in `card.tsx` (`Omit<ComponentPropsWithoutRef<'a'>, 'dangerouslySetInnerHTML' | 'media'>`). The Agents grid works around it by putting the link in the heading.
-2. **`Mat` has no red tone.** The prototype's composer frame is red (`--kraft-mat-red` already exists as a token).
-3. **`Card` has a 10rem minimum height** (`--kraft-card-min-height`). Cards on a board or in a compact list need `--kraft-card-min-height: 0`. A `size="compact"` prop would be clearer.
-4. **`Icon` set gaps.** These are covered here with `createIcon` in `stories/primepaw/icons.tsx`, and should move into the shipped set:
-   - `bulb` (Idea board), `clipboard` (Artifacts), `board` (Tasks), `moon` (night mode)
-   - `chevron-right`, `sparkle`, `filter`, `graph`, `expand`, `sliders`, `activity`, `ban`, `question`
-   - an editor glyph such as `vscode`
-5. **`RadioGroup` option trailing content is squeezed.** A `Stamp` in `trailing` with `columns={3}` renders one letter per line. Option cards need either a corner slot or a `recommended` flag (see `QuestionSheet`).
-6. **Heading levels inside slots.** `StickyNote` headers and `CorkBoardColumn` default to `h3`. Pages without an `h2` fail axe `heading-order`, so callers have to remember `headingLevel={2}` or `as="h2"`. Document this on both components.
+All six are fixed on `main`, and the rebuild now uses the fixes instead of its workarounds.
+
+| Issue | Fix on `main` | Change in the rebuild |
+| --- | --- | --- |
+| [#69](https://github.com/randalvance/kraft-ui/issues/69) `Card as="a"` rejected `media` | `media` omitted from the anchor props | Agent cards are whole-card links with a portrait in `media` |
+| [#70](https://github.com/randalvance/kraft-ui/issues/70) `Mat` had no red tone | `Mat tone="red"` | The composer is the library `Composer`, which draws its own red frame |
+| [#71](https://github.com/randalvance/kraft-ui/issues/71) `Card`'s 10rem minimum height | `Card size="compact"` / `CardAddTile size="compact"` | Board, Action Center and Factory cards use `size="compact"`; the CSS override is gone |
+| [#72](https://github.com/randalvance/kraft-ui/issues/72) Missing icons | 14 glyphs added, including `editor` | `stories/primepaw/icons.tsx` is deleted; everything uses `Icon` |
+| [#73](https://github.com/randalvance/kraft-ui/issues/73) `RadioGroup` squeezed trailing content | Trailing content wraps to its own line | The question sheet shows a `Recommended` stamp on the 30-day option |
+| [#74](https://github.com/randalvance/kraft-ui/issues/74) Headings defaulted to `h3` | `CorkBoardColumn` defaults to `h2` | The explicit `headingLevel={2}` is removed |

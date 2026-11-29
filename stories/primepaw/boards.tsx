@@ -2,7 +2,6 @@ import {
   ActionableList, ActionableListItem, Avatar, Badge, Button, Card, CollapsibleGroup, Heading, Icon, Inline, Kbd,
   Pinwheel, SearchField, Select, Stack, StatusDot, StatusSticker, Text, TreeView, type CardTone, type TreeNode,
 } from '../../src';
-import { PpIcon } from './icons';
 
 type Session = { id: string; label: string; time: string; busy?: boolean; done?: boolean; attention?: number; children?: Session[] };
 type Group = { id: string; name: string; tone: CardTone; attention?: boolean; sessions: Session[] };
@@ -57,7 +56,7 @@ export function SessionsBoard({ selected }: { selected?: string }) {
       <Select label="Workspace" hideLabel variant="compact" defaultValue="all" options={[
         { value: 'all', label: 'All workspaces' }, ...groups.map(group => ({ value: group.id, label: group.name })),
       ]} />
-      <Button size="sm" leading={<PpIcon name="activity" />} aria-pressed>Active</Button>
+      <Button size="sm" leading={<Icon name="activity" />} aria-pressed>Active</Button>
     </Inline>
     {groups.map(group => <CollapsibleGroup key={group.id} title={group.name} tone={group.tone} count={group.sessions.length + 2}
       countLabel={count => `${count} sessions${group.attention ? ', one needs you' : ''}`} defaultOpen>
@@ -94,18 +93,18 @@ export function ThreadsBoard({ selected = 'csv' }: { selected?: string }) {
       <Button variant="blue" size="sm">New thread</Button>
     </Inline>
     <Inline gap={8} align="end"><Heading as="h3" size="title-sm">Factories</Heading><Text as="span" variant="hand" tone="muted">2 on</Text></Inline>
-    <Card as="a" href="#factory-primepaw" aria-label="PrimePaw factory, running"
+    <Card size="compact" as="a" href="#factory-primepaw" aria-label="PrimePaw factory, running"
       header={<Inline gap={8} align="center"><Icon name="factory" /><Text as="span" variant="label">PrimePaw</Text><StatusSticker tone="working" size="sm" indicator="dot">Running</StatusSticker></Inline>}
       corner={<Badge tone="danger" size="count">2</Badge>}>
       <Text variant="label-sm" tone="muted">PP-138 in Implementation · 3 of 6 in flight</Text>
     </Card>
-    <Card as="a" href="#factory-cerebro" aria-label="Cerebro factory, idle"
+    <Card size="compact" as="a" href="#factory-cerebro" aria-label="Cerebro factory, idle"
       header={<Inline gap={8} align="center"><Icon name="factory" /><Text as="span" variant="label">Cerebro</Text><StatusSticker tone="idle" size="sm" indicator="dot" variant="paper">Idle</StatusSticker></Inline>}>
       <Text variant="label-sm" tone="muted">Nothing ready. The curator waits for a ticket.</Text>
     </Card>
     <Inline gap={8} align="end"><Heading as="h3" size="title-sm">Threads</Heading><Text as="span" variant="hand" tone="muted">6 with Jarvis</Text></Inline>
     {threads.map(thread => <Stack gap={4} key={thread.id}>
-      <Card as="a" href={`#thread-${thread.id}`} aria-label={thread.title} selected={thread.id === selected}
+      <Card size="compact" as="a" href={`#thread-${thread.id}`} aria-label={thread.title} selected={thread.id === selected}
         tone={thread.id === selected ? 'attention' : undefined}
         header={<Text as="span" variant="label">{thread.title}</Text>}
         corner={<Inline gap={6} align="center">

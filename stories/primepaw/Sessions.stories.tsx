@@ -5,8 +5,7 @@ import {
   Stamp, Tabs, Tag, Text, Textarea, Timeline, Toolbar, ToolbarGroup,
 } from '../../src';
 import { SessionsBoard } from './boards';
-import { PpIcon } from './icons';
-import { AgentLine, Composer, night, PermissionSlip, PrimepawShell, UserNote } from './shell';
+import { AgentLine, night, PrimepawComposer, PermissionSlip, PrimepawShell, UserNote } from './shell';
 
 const meta = {
   title: 'Primepaw/Sessions',
@@ -21,7 +20,7 @@ function NewSession() {
     <Stack gap={16} className="pp-thread" justify="center" style={{ maxInlineSize: 780 }}>
       <Heading as="h1" size="display">Good morning.</Heading>
       <Text variant="lead">What are we working on? One line is enough; the agent asks when it needs more.</Text>
-      <Composer label="Describe the job" placeholder="Describe the job, or paste a ticket…" model="Sonnet 5.5" context={0} />
+      <PrimepawComposer label="Describe the job" placeholder="Describe the job, or paste a ticket…" model="Sonnet 5.5" context={0} />
       <Text variant="hand" tone="muted" style={{ textAlign: 'center' }}>or pick up a session on the left</Text>
     </Stack>
   </PrimepawShell>;
@@ -34,15 +33,15 @@ function SessionHead({ title, ticket }: { title: string; ticket: string }) {
       <Avatar size={32} tone="sage" glyph={<Icon name="agent" />} alt="Implementer" status={{ tone: 'working', label: 'working' }} />
       <Heading as="h1" size="title-sm">{title}</Heading>
       <Tag variant="kraft" leading={<Icon name="kanban" />}>{ticket}</Tag>
-      <IconButton variant="bare" size="sm" aria-label="Rewrite the title"><PpIcon name="sparkle" /></IconButton>
-      <IconButton variant="bare" size="sm" aria-label="Open in VS Code"><PpIcon name="vscode" /></IconButton>
+      <IconButton variant="bare" size="sm" aria-label="Rewrite the title"><Icon name="sparkle" /></IconButton>
+      <IconButton variant="bare" size="sm" aria-label="Open in VS Code"><Icon name="editor" /></IconButton>
     </Inline>
     <Toolbar label="Session tools">
       <ToolbarGroup label="Panels">
         <IconButton variant="bare" size="sm" aria-label="Tasks, 1"><Icon name="three-dots" /></IconButton>
         <IconButton variant="bare" size="sm" aria-label="Terminal"><Icon name="terminal" /></IconButton>
         <IconButton variant="bare" size="sm" aria-label="Pull requests, 2"><Icon name="pull-requests" /></IconButton>
-        <IconButton variant="bare" size="sm" aria-label="Artifacts, 3" aria-pressed><PpIcon name="clipboard" /></IconButton>
+        <IconButton variant="bare" size="sm" aria-label="Artifacts, 3" aria-pressed><Icon name="clipboard" /></IconButton>
         <IconButton variant="bare" size="sm" aria-label="Files"><Icon name="folder" /></IconButton>
         <IconButton variant="bare" size="sm" aria-label="History"><Icon name="clock" /></IconButton>
         <IconButton variant="bare" size="sm" aria-label="Side chat" aria-pressed><Icon name="sessions" /></IconButton>
@@ -94,7 +93,7 @@ function SessionOpen() {
             </Card>
           </div>
         </div>
-        <Composer label="Write to the agent" placeholder="Write to the agent · no permission prompts" yolo branch="feat/sticky-checkout" hints={false} />
+        <PrimepawComposer label="Write to the agent" placeholder="Write to the agent · no permission prompts" yolo branch="feat/sticky-checkout" />
       </div>
       <div className="pp-session-side">
         {/* Missing component: `Clipboard` (the artifacts sidebar). Closest: a Drawer with file Tabs. */}
@@ -146,21 +145,20 @@ function Approval() {
           Creates the browser_events table in your local database. Your existing tables stay as they are.
         </PermissionSlip>
       </div>
-      <Composer label="Write what to do instead" placeholder="Or write what to do instead…" workspace="Orbit Billing" branch="feat/ORB-272-telemetry" />
+      <PrimepawComposer label="Write what to do instead" placeholder="Or write what to do instead…" workspace="Orbit Billing" branch="feat/ORB-272-telemetry" />
     </div>
   </PrimepawShell>;
 }
 
 /**
- * `DioramaQuestion`: the question sheet. Missing component: `QuestionSheet` (tabbed questions, Recommended ribbon,
+ * `DioramaQuestion`: the question sheet. Missing component: `QuestionSheet` (tabbed questions, a corner Recommended ribbon,
  * "Question 1 of 3" pager). Closest: a Dialog with Tabs and a RadioGroup of option cards.
  */
 function Question() {
   const [open, setOpen] = useState(true);
   const options = [
     { value: '7', label: '7 days', description: 'Enough to debug a bad release. The smallest table, around 280 MB.' },
-    // Missing: a corner `Recommended` ribbon on an option. Closest: say it in the label.
-    { value: '30', label: '30 days · Recommended', description: 'Covers a full billing cycle, so a disputed charge is still on record. Around 1.2 GB.' },
+    { value: '30', label: '30 days', description: 'Covers a full billing cycle, so a disputed charge is still on record. Around 1.2 GB.', trailing: <Stamp size="sm" tone="sage">Recommended</Stamp> },
     { value: '90', label: '90 days', description: 'Matches the server logs, but the table grows to around 3.6 GB.' },
   ];
   return <PrimepawShell current="sessions" board={<SessionsBoard selected="orb272" />} boardLabel="Sessions"
@@ -172,7 +170,7 @@ function Question() {
         <Card header={<Inline gap={10} align="center"><Avatar size={32} tone="sage" glyph={<Icon name="agent" />} decorative /><Text as="span" variant="label">implementer-agent has 3 questions</Text></Inline>}
           footer={<Inline justify="between" align="center"><Text variant="hand" tone="muted">Retention · Events · Who is recorded</Text><Button variant="blue" onClick={() => setOpen(true)}>Answer</Button></Inline>} />
       </div>
-      <Composer label="Write your answer" placeholder="Or write your answer…" workspace="Orbit Billing" branch="feat/ORB-272-telemetry" />
+      <PrimepawComposer label="Write your answer" placeholder="Or write your answer…" workspace="Orbit Billing" branch="feat/ORB-272-telemetry" />
     </div>
     <Dialog open={open} onOpenChange={setOpen} size="lg" title="implementer-agent has 3 questions"
       leading={<Avatar size={40} tone="sage" glyph={<Icon name="agent" />} decorative />}

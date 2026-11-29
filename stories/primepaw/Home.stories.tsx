@@ -5,7 +5,7 @@ import {
   type StatusTone,
 } from '../../src';
 import { ThreadsBoard } from './boards';
-import { AgentLine, Composer, night, PageTitle, PermissionSlip, PrimepawShell, UserNote } from './shell';
+import { AgentLine, night, PrimepawComposer, PageTitle, PermissionSlip, PrimepawShell, UserNote } from './shell';
 
 const meta = {
   title: 'Primepaw/Home and Action Center',
@@ -70,7 +70,7 @@ function HomeThread() {
         <SessionCard />
         <FinishLine />
       </div>
-      <Composer label="Write to Jarvis" placeholder="Write to Jarvis…" context={77} />
+      <PrimepawComposer label="Write to Jarvis" placeholder="Write to Jarvis…" context={77} />
     </div>
   </PrimepawShell>;
 }
@@ -155,11 +155,11 @@ function ActionCenter() {
           <StatusDot tone="blocked" shape="square">blocked</StatusDot>
         </Inline>
       </Inline>
-      <div className="pp-grid pp-compact-cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+      <div className="pp-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
         <Surface padding={16}>
           <Inline gap={16}><Stat value="6" label="running" size="sm" /><Stat value="10 of 17" label="slots used" size="sm" /><Stat value="3" label="blocked" tone="danger" size="sm" /></Inline>
         </Surface>
-        {factories.map(f => <Card key={f.name} off={f.tone === 'idle'}
+        {factories.map(f => <Card key={f.name} size="compact" off={f.tone === 'idle'}
           header={<Inline gap={8} align="center"><Icon name="factory" /><Heading as="h3" size="title-sm">{f.name}</Heading></Inline>}
           corner={<StatusDot tone={f.tone}>{f.state}</StatusDot>}>
           <Stack gap={6}>

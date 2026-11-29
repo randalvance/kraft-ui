@@ -6,7 +6,6 @@ import {
   SegmentedControl, Select, Stack, Stamp, Stat, StatusDot, StatusSticker, Stepper, StickyNote, Surface, Table, Tag, Text,
   TextField, Timeline, Toggle, type StickyNoteTone, type StatusTone, type TableRow,
 } from '../../src';
-import { PpIcon } from './icons';
 import { night, PageTitle, PrimepawShell } from './shell';
 
 const meta = {
@@ -162,7 +161,7 @@ function KanbanBoard() {
     </>} />}>
     <div className="pp-split" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(320px, 420px)' }}>
       <CorkBoard layout="columns" height={720} scrollLabel="Billing migration columns">
-        {columns.map(column => <CorkBoardColumn key={column.name} headingLevel={2} name={column.name} count={column.tickets.length} countLabel={`${column.tickets.length} cards`}>
+        {columns.map(column => <CorkBoardColumn key={column.name} name={column.name} count={column.tickets.length} countLabel={`${column.tickets.length} cards`}>
           {column.tickets.map(ticket => <TicketNote key={ticket.key} ticket={ticket} />)}
         </CorkBoardColumn>)}
       </CorkBoard>
@@ -198,7 +197,7 @@ function KanbanBoard() {
 type Stage = { id: string; label: string; icon: ReactNode; on: boolean };
 const stages = (on: boolean[]): Stage[] => [
   { id: 'plan', label: 'Planning', icon: <Icon name="file" /> }, { id: 'review', label: 'Plan review', icon: <Icon name="eye" /> },
-  { id: 'impl', label: 'Implementation', icon: <Icon name="code" /> }, { id: 'test', label: 'Testing', icon: <PpIcon name="activity" /> },
+  { id: 'impl', label: 'Implementation', icon: <Icon name="code" /> }, { id: 'test', label: 'Testing', icon: <Icon name="activity" /> },
   { id: 'cr', label: 'Code review', icon: <Icon name="search" /> }, { id: 'merge', label: 'Merge', icon: <Icon name="branch" /> },
 ].map((stage, i) => ({ ...stage, on: on[i] }));
 
@@ -207,7 +206,7 @@ const stages = (on: boolean[]): Stage[] => [
  * of stage chips where skipped stages show as dashed icons). Closest: a row of Tags joined by arrows.
  */
 function FactoryCard({ name, link, state, tone, on, numbers, chain, highlight }: { name: string; link: string; state: string; tone: StatusTone; on: boolean; numbers: [string, string][]; chain: Stage[]; highlight?: boolean }) {
-  return <Card off={!on} tone={highlight ? 'ochre' : undefined}
+  return <Card size="compact" off={!on} tone={highlight ? 'ochre' : undefined}
     header={<Stack gap={2}><Heading as="h2" size="title-sm">{name}</Heading><Link href={`#${link}`}>{link} →</Link></Stack>}
     corner={<Inline gap={8} align="center"><StatusSticker tone={tone} indicator="dot" variant={on ? 'solid' : 'ghost'}>{state}</StatusSticker><Toggle aria-label={`${name} on`} defaultChecked={on} /></Inline>}>
     <Stack gap={14}>
@@ -224,7 +223,7 @@ function Factory() {
   return <PrimepawShell current="factory" sheetHead={<PageTitle title="Factory" tally="3 factories · 1 running · 1 idle · 1 off" actions={<><Button variant="blue">New factory</Button><Button>Factory settings</Button></>} />}>
     <Stack gap={24}>
       <Banner control={<Toggle aria-label="Pause all factories" />} title="Pause all factories">Flip it and nothing new starts: the 2 tasks in flight finish their step, then wait.</Banner>
-      <div className="pp-grid-wide pp-compact-cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(520px, 1fr))' }}>
+      <div className="pp-grid-wide" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(520px, 1fr))' }}>
         <FactoryCard name="PrimePaw" link="primepaw issues" state="Running" tone="working" on highlight numbers={[['2', 'in flight'], ['1', 'waiting on you'], ['0', 'Blocked'], ['1', 'to plan'], ['4', 'queued']]} chain={stages([true, true, true, true, true, true])} />
         <FactoryCard name="Cerebro" link="cerebro issues" state="Idle" tone="idle" on numbers={[['0', 'in flight'], ['0', 'waiting on you'], ['0', 'Blocked'], ['0', 'to plan'], ['0', 'queued']]} chain={stages([true, false, true, true, false, true])} />
         <FactoryCard name="Docs" link="docs issues" state="Off" tone="idle" on={false} numbers={[['0', 'in flight'], ['0', 'waiting on you'], ['0', 'Blocked'], ['0', 'to plan'], ['3', 'queued']]} chain={stages([true, false, true, false, false, true])} />

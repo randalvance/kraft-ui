@@ -35,10 +35,9 @@ function Agents() {
   return <PrimepawShell current="settings" sheetHead={<PageTitle title="Agents" tally="8 agents"
     actions={<>{search('Find an agent', 'Find an agent')}<Button variant="blue" leading={<Icon name="plus" />}>New agent</Button></>} />}>
     <div className="pp-grid">
-      {/* `Card as="a"` cannot take `media` (it collides with the native <a media> attribute), so the link sits in the heading. */}
-      {agents.map(agent => <Card key={agent.name}
+      {agents.map(agent => <Card key={agent.name} as="a" href={`#agent-${agent.name}`} aria-label={`Edit ${agent.name}`}
         media={portrait(agent.tone, agent.name)}
-        header={<Heading as="h2" size="md"><Link href={`#agent-${agent.name}`} tone="inherit" underline="hover">{agent.name}</Link></Heading>}
+        header={<Heading as="h2" size="md">{agent.name}</Heading>}
         footer={<Inline justify="end"><Button size="sm" leading={<Icon name="sessions" />}>Start a chat</Button></Inline>}>
         <Text tone="muted">{agent.text}</Text>
       </Card>)}

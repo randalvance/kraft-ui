@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import {
-  AppShell, Avatar, Button, CodeBlock, Gauge, Heading, Icon, IconButton, Inline, Mat, RailTile, Stack, Stamp, Surface,
-  Tag, Tape, Text, Textarea, type CardTone,
+  AppShell, Avatar, Button, CodeBlock, Composer, Gauge, Heading, Icon, IconButton, Inline, Mat, RailTile, Stack, Stamp, Surface,
+  Tag, Tape, Text, type CardTone,
 } from '../../src';
-import { PpIcon } from './icons';
 import './primepaw.css';
 
 export type RailId =
@@ -18,10 +17,10 @@ const railEntries: RailEntry[] = [
   { id: 'workspaces', label: 'Workspaces', tone: 'ochre', glyph: <Icon name="workspaces" /> },
   { id: 'memory', label: 'Memory', tone: 'danger', glyph: <Icon name="memory" /> },
   { id: 'knowledge', label: 'Knowledge base', tone: 'plum', glyph: <Icon name="knowledge" /> },
-  { id: 'artifacts', label: 'Artifacts', tone: 'navy', glyph: <PpIcon name="clipboard" /> },
+  { id: 'artifacts', label: 'Artifacts', tone: 'navy', glyph: <Icon name="clipboard" /> },
   { id: 'workflows', label: 'Workflows', tone: 'teal', glyph: <Icon name="workflows" /> },
-  { id: 'ideas', label: 'Idea board', tone: 'attention', glyph: <PpIcon name="bulb" /> },
-  { id: 'tasks', label: 'Tasks', tone: 'blush', glyph: <PpIcon name="board" /> },
+  { id: 'ideas', label: 'Idea board', tone: 'attention', glyph: <Icon name="bulb" /> },
+  { id: 'tasks', label: 'Tasks', tone: 'blush', glyph: <Icon name="board" /> },
   { id: 'kanban', label: 'Kanban', tone: 'violet', glyph: <Icon name="kanban" /> },
   { id: 'factory', label: 'Factory', tone: 'sage', glyph: <Icon name="factory" /> },
   { id: 'prs', label: 'Pull requests', tone: 'danger', glyph: <Icon name="pull-requests" />, count: 7 },
@@ -48,7 +47,7 @@ export function PrimepawShell({ current, board, boardLabel, sheetHead, sheetLabe
     </li>)}
   </ul>;
   const railFooter = <ul className="pp-rail-list">
-    <li><RailTile as="button" type="button" tone="ochre" label="Night mode"><PpIcon name="moon" /></RailTile></li>
+    <li><RailTile as="button" type="button" tone="ochre" label="Night mode"><Icon name="moon" /></RailTile></li>
     <li><RailTile href="#settings" tone="ochre" label="Settings" current={current === 'settings'}><Icon name="settings" /></RailTile></li>
   </ul>;
   const shared = { rail, railFooter, sheetHead, sheetLabel, className: 'pp-app' };
@@ -69,7 +68,7 @@ export function JarvisDock() {
     <Inline gap={6} align="center">
       <IconButton size="sm" variant="bare" aria-label="Previous pet"><Icon name="chevron-left" /></IconButton>
       <Text as="span" variant="hand" size="md">Jarvis</Text>
-      <IconButton size="sm" variant="bare" aria-label="Next pet"><PpIcon name="chevron-right" /></IconButton>
+      <IconButton size="sm" variant="bare" aria-label="Next pet"><Icon name="chevron-right" /></IconButton>
     </Inline>
   </Surface>;
 }
@@ -101,7 +100,7 @@ export function AgentLine({ children, who = 'Jarvis', italic }: { children: Reac
   </Inline>;
 }
 
-export type ComposerProps = {
+export type PrimepawComposerProps = {
   placeholder: string;
   label?: string;
   model?: string;
@@ -109,34 +108,24 @@ export type ComposerProps = {
   yolo?: boolean;
   workspace?: string;
   branch?: string;
-  hints?: boolean;
+  busy?: boolean;
 };
 
 /**
- * The composer: a red-matted card with a ruled writing field and a row of session settings.
- * Missing component: `Composer` (plus `ModelChip`, `YoloStamp`). Here it is assembled from Mat, Textarea, Tag,
- * Gauge, Stamp and IconButton; the red mat is approximated with the kraft mat and a class.
+ * The Primepaw composer: Kraft UI's `Composer` with the session settings in its bar (model, context gauge, YOLO,
+ * workspace, branch). Still missing: `ModelChip` (model with effort bars) and `YoloStamp`; see the docs.
  */
-export function Composer({ placeholder, label = 'Message', model = 'Sonnet 5.5', context = 31, yolo = false, workspace, branch, hints = true }: ComposerProps) {
-  return <Mat tone="kraft" padding={12} className="pp-composer">
-    <Stack gap={10}>
-      <Textarea variant="ruled" rows={2} aria-label={label} placeholder={placeholder} />
-      <Inline justify="between" align="center" gap={12} wrap>
-        <Inline gap={10} align="center" wrap>
-          <Tag variant="kraft" leading={<Icon name="agent" />}>{model}</Tag>
-          <Gauge label="Context window used" value={context} size="sm" />
-          <Stamp as="button" size="sm" tone="danger" pressed={yolo}>YOLO</Stamp>
-          {workspace && <Tag variant="paper" leading={<Icon name="folder" />}>{workspace}</Tag>}
-          {branch && <Tag variant="kraft" leading={<Icon name="branch" />}>{branch}</Tag>}
-        </Inline>
-        <Inline gap={8} align="center">
-          {hints && <Text as="span" variant="hand" tone="muted">↵ send · ⇧↵ newline</Text>}
-          <IconButton aria-label="Talk instead"><Icon name="microphone" /></IconButton>
-          <IconButton variant="blue" aria-label="Send"><Icon name="send" /></IconButton>
-        </Inline>
-      </Inline>
-    </Stack>
-  </Mat>;
+export function PrimepawComposer({ placeholder, label = 'Message', model = 'Sonnet 5.5', context = 31, yolo = false, workspace, branch, busy }: PrimepawComposerProps) {
+  return <Composer className="pp-composer" aria-label={label} placeholder={placeholder} busy={busy}
+    bar={<>
+      <Tag variant="kraft" leading={<Icon name="agent" />}>{model}</Tag>
+      <Gauge label="Context window used" value={context} size="sm" />
+      <Stamp as="button" size="sm" tone="danger" pressed={yolo}>YOLO</Stamp>
+      {workspace && <Tag variant="paper" leading={<Icon name="folder" />}>{workspace}</Tag>}
+      {branch && <Tag variant="kraft" leading={<Icon name="branch" />}>{branch}</Tag>}
+    </>}
+    mic={<IconButton size="sm" aria-label="Talk instead"><Icon name="microphone" /></IconButton>}
+    send={<IconButton aria-label="Send"><Icon name="send" /></IconButton>} />;
 }
 
 export type PermissionSlipProps = {
