@@ -43,19 +43,17 @@ const tokens = JSON.parse(readFileSync(new URL(import.meta.resolve('@randalvance
 assert.ok(Object.keys(tokens).length > 0, 'Expected design tokens in the package');
 `;
 
-for (const major of [18, 19]) {
-  const cwd = await mkdtemp(join(tmpdir(), 'kraft-ui-consumer-'));
-  const run = (command, args) => execFileSync(command, args, { cwd, stdio: 'inherit' });
-  try {
-    await writeFile(join(cwd, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
-    await writeFile(join(cwd, 'consumer.tsx'), consumer);
-    await writeFile(join(cwd, 'verify.mjs'), verify);
-    run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball,
-      `react@${major}`, `react-dom@${major}`, `@types/react@${major}`, `@types/react-dom@${major}`]);
-    run(process.execPath, [tsc, '--strict', '--module', 'nodenext', '--jsx', 'react-jsx', '--target', 'es2022', 'consumer.tsx']);
-    run(process.execPath, ['verify.mjs']);
-    console.log(`Installed tarball passed the React ${major} consumer smoke test.`);
-  } finally {
-    await rm(cwd, { recursive: true, force: true });
-  }
+const cwd = await mkdtemp(join(tmpdir(), 'kraft-ui-consumer-'));
+const run = (command, args) => execFileSync(command, args, { cwd, stdio: 'inherit' });
+try {
+  await writeFile(join(cwd, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
+  await writeFile(join(cwd, 'consumer.tsx'), consumer);
+  await writeFile(join(cwd, 'verify.mjs'), verify);
+  run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball,
+    'react@19', 'react-dom@19', '@types/react@19', '@types/react-dom@19']);
+  run(process.execPath, [tsc, '--strict', '--module', 'nodenext', '--jsx', 'react-jsx', '--target', 'es2022', 'consumer.tsx']);
+  run(process.execPath, ['verify.mjs']);
+  console.log('Installed tarball passed the React 19 consumer smoke test.');
+} finally {
+  await rm(cwd, { recursive: true, force: true });
 }

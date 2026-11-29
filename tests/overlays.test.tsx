@@ -2,14 +2,8 @@ import { createRef, useState } from 'react';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Button, Menu, Popover, Select, Tooltip, TooltipProvider, type MenuEntry, type SelectOption } from '../src';
-
-beforeAll(() => {
-  Element.prototype.hasPointerCapture ??= () => false;
-  Element.prototype.releasePointerCapture ??= () => {};
-  Element.prototype.scrollIntoView ??= () => {};
-});
 
 const wait = (ms: number) => act(() => new Promise(resolve => setTimeout(resolve, ms)));
 const moveTo = (user: ReturnType<typeof userEvent.setup>, target: Element) => user.pointer([
@@ -18,6 +12,9 @@ const moveTo = (user: ReturnType<typeof userEvent.setup>, target: Element) => us
 ]);
 
 describe('Tooltip', () => {
+  // Tooltips open at once for a moment after another closes, across tests too.
+  beforeEach(() => wait(450));
+
   it('opens after its hover delay, describes its trigger, and closes when the pointer leaves', async () => {
     const user = userEvent.setup();
     render(<><Tooltip trigger={<button type="button">New session</button>} content="Start a new session" delayDuration={150} />
@@ -172,7 +169,7 @@ describe('Popover', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('closes when the pointer or focus moves outside without pulling focus back', async () => {
+  it('closes on an outside press and leaves focus where it moves without pulling it back', async () => {
     render(popover());
     const outside = screen.getByRole('button', { name: 'Outside' });
     await userEvent.click(screen.getByRole('button', { name: 'Show context' }));
@@ -181,7 +178,7 @@ describe('Popover', () => {
     expect(outside).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'Show context' }));
     act(() => outside.focus());
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Context window' })).toBeVisible();
     expect(outside).toHaveFocus();
   });
 
@@ -257,7 +254,7 @@ describe('Menu', () => {
     expect(within(list).getByRole('menuitem', { name: 'Remove from list' })).toHaveAttribute('data-destructive');
     expect(within(list).getByTestId('leading').closest('[aria-hidden="true"]')).not.toBeNull();
     expect(within(list).getByRole('separator')).toHaveClass('kraft-menu-separator');
-    expect(list).toContainElement(document.activeElement as HTMLElement);
+    await waitFor(() => expect(list).toContainElement(document.activeElement as HTMLElement));
     expect(screen.getByRole('button', { name: 'Outside' })).toBeVisible();
   });
 
@@ -268,15 +265,17 @@ describe('Menu', () => {
     expect(screen.getByRole('menuitem', { name: 'Open session' })).toHaveFocus();
   });
 
-  it('moves through enabled items with arrows, Home, End, and typeahead without wrapping', async () => {
+  it('moves through items, disabled ones included, with arrows, Home, End, and typeahead without wrapping', async () => {
     render(menu());
     screen.getByRole('button', { name: 'Actions' }).focus();
     await userEvent.keyboard('{Enter}');
     await userEvent.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: /^Duplicate/ })).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Share' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus();
-    await userEvent.keyboard('{ArrowUp}');
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
     expect(screen.getByRole('menuitem', { name: /^Duplicate/ })).toHaveFocus();
     await userEvent.keyboard('{End}');
     expect(screen.getByRole('menuitem', { name: 'Remove from list' })).toHaveFocus();

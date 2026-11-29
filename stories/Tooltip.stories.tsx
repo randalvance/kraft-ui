@@ -22,7 +22,8 @@ export const Default: Story = { play: async ({ canvasElement }) => {
   await expect(tip).toBeVisible();
   await userEvent.unhover(tip);
   await waitFor(() => expect(canvas.queryByRole('tooltip')).not.toBeInTheDocument());
-  trigger.focus();
+  await userEvent.tab();
+  await expect(trigger).toHaveFocus();
   await expect(await canvas.findByRole('tooltip')).toBeVisible();
   await userEvent.keyboard('{Escape}');
   await waitFor(() => expect(canvas.queryByRole('tooltip')).not.toBeInTheDocument());
