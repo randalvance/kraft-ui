@@ -139,9 +139,9 @@ export const IconTabs: Story = { args: { items: [
   await userEvent.hover(canvas.getByRole('tab', { name: 'Sketches' }));
   await canvas.findByRole('tooltip', { name: 'Sketches' });
   const archive = canvas.getByRole('tab', { name: 'Archive' });
-  await expect(archive).toBeDisabled();
+  await expect(archive).toHaveAttribute('aria-disabled', 'true');
   await userEvent.unhover(canvas.getByRole('tab', { name: 'Sketches' }));
-  await userEvent.hover(archive.parentElement!);
+  await userEvent.hover(archive);
   await canvas.findByRole('tooltip', { name: 'Archive' });
 } };
 

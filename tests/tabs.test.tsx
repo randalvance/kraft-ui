@@ -2,7 +2,7 @@ import { createRef } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Badge, Icon, Tabs, type TabItem } from '../src';
 
 const items: TabItem[] = [
@@ -28,19 +28,25 @@ describe('Tabs', () => {
     expect(renderToString(<Tabs aria-label="Server sections" items={items} />)).toContain('role="tabpanel"');
   });
 
-  it('activates on focus, skips disabled tabs, wraps, and moves Tab into the pane', async () => {
+  it('selects as the arrows move, stops on disabled tabs without selecting them, wraps, and moves Tab into the pane or its first control', async () => {
     const onValueChange = vi.fn();
     render(<Tabs aria-label="Notebook sections" items={items} onValueChange={onValueChange} />);
     const notes = screen.getByRole('tab', { name: 'Notes' });
+    const locked = screen.getByRole('tab', { name: 'Locked' });
     const sketches = screen.getByRole('tab', { name: 'Sketches' });
     await userEvent.tab(); expect(notes).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}'); expect(locked).toHaveFocus();
+    expect(locked).toHaveAttribute('aria-disabled', 'true');
+    expect(notes).toHaveAttribute('aria-selected', 'true');
     await userEvent.keyboard('{ArrowRight}'); expect(sketches).toHaveFocus();
     expect(sketches).toHaveAttribute('aria-selected', 'true');
     expect(onValueChange).toHaveBeenCalledOnce();
     expect(onValueChange).toHaveBeenCalledWith('sketches', items[2]);
     await userEvent.keyboard('{ArrowRight}'); expect(notes).toHaveFocus();
+    await userEvent.tab(); expect(screen.getByRole('tabpanel', { name: 'Notes' })).toHaveFocus();
+    await userEvent.tab({ shift: true });
     await userEvent.keyboard('{End}'); expect(sketches).toHaveFocus();
-    await userEvent.tab(); expect(screen.getByRole('tabpanel', { name: 'Sketches' })).toHaveFocus();
+    await userEvent.tab(); expect(screen.getByRole('textbox', { name: 'Sketch title' })).toHaveFocus();
     expect(screen.getAllByRole('tab').filter(tab => tab.tabIndex === 0)).toHaveLength(1);
   });
 
@@ -50,7 +56,7 @@ describe('Tabs', () => {
     const notes = screen.getByRole('tab', { name: 'Notes' });
     const sketches = screen.getByRole('tab', { name: 'Sketches' });
     await userEvent.tab();
-    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
     expect(sketches).toHaveFocus();
     expect(notes).toHaveAttribute('aria-selected', 'true');
     expect(onValueChange).not.toHaveBeenCalled();
@@ -66,12 +72,12 @@ describe('Tabs', () => {
     const { rerender } = render(<Tabs aria-label="Sections" items={items} orientation="vertical" />);
     const list = screen.getByRole('tablist', { name: 'Sections' });
     await userEvent.tab();
-    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     expect(screen.getByRole('tab', { name: 'Sketches' })).toHaveFocus();
     expect(list).toHaveAttribute('aria-orientation', 'vertical');
     rerender(<div dir="rtl"><Tabs aria-label="Sections" items={items} /></div>);
     screen.getByRole('tab', { name: 'Sketches' }).focus();
-    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
     expect(screen.getByRole('tab', { name: 'Notes' })).toHaveFocus();
   });
 
@@ -167,14 +173,12 @@ describe('Tabs', () => {
     const onValueChange = vi.fn();
     render(<Tabs aria-label="Notebook sections" items={items} value="notes" onValueChange={onValueChange} />);
     await userEvent.click(screen.getByRole('tab', { name: 'Sketches' }));
-    expect(onValueChange.mock.calls).toEqual([['sketches', items[2]], ['sketches', items[2]]]);
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('sketches', items[2]);
     expect(screen.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: 'Notes' })).toBeVisible();
   });
 
   it('names icon-only tabs by their label and shows it as a tooltip, on a disabled tab too', async () => {
-    globalThis.__UI_SDK_STRICT__ = false;
-    onTestFinished(() => { globalThis.__UI_SDK_STRICT__ = true; });
     const user = userEvent.setup();
     const wait = (ms: number) => act(() => new Promise(resolve => setTimeout(resolve, ms)));
     await wait(450);
