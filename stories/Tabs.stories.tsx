@@ -12,7 +12,7 @@ const items: TabItem[] = [
 
 const meta = {
   title: 'Components/Tabs', component: Tabs,
-  parameters: { controls: { include: ['activationMode', 'orientation', 'panel', 'fill'] }, docs: { description: { component: 'A tab strip with paper, bare, or application-rendered panels. Arrow keys, Home, and End move through enabled tabs. Tab enters the active pane. Choose manual activation when loading a pane may take time, or use value and onValueChange to control selection.' } } },
+  parameters: { controls: { include: ['activationMode', 'orientation', 'panel', 'fill'] }, docs: { description: { component: 'A tab strip with paper, bare, or application-rendered panels. Arrow keys, Home, and End move through the tabs, and a disabled tab takes focus without being selected. Tab enters the active pane, or the first control in it. Choose manual activation when loading a pane may take time, or use value and onValueChange to control selection.' } } },
   argTypes: { activationMode: { control: 'radio', options: ['automatic', 'manual'] }, orientation: { control: 'radio', options: ['horizontal', 'vertical'] }, panel: { control: 'radio', options: ['paper', 'bare', 'external'] } },
   args: { 'aria-label': 'Idea sections', items, defaultValue: 'notes', activationMode: 'automatic', orientation: 'horizontal', style: { maxWidth: 620 } },
 } satisfies Meta<typeof Tabs>;
