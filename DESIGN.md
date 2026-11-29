@@ -518,7 +518,7 @@ Branches expand and collapse. Leaves select by default and branches can opt into
 
 `Tabs` joins kraft index tabs to a paper sheet. Unselected tabs use the warmer board face; the active tab shares the pane's paper face and gains a red cut edge. The strip scrolls horizontally when tabs exceed its width. A vertical arrangement places tabs against the sheet's side. Tabs and panes stay upright in both themes. The sheet can hold plain copy or application controls without imposing a content layout.
 
-A named tab list contains one tab stop. Each tab is linked to its pane; the active pane is keyboard focusable, and inactive panes stay mounted but hidden. Arrow keys, Home, and End move focus among enabled tabs. Selection follows focus for immediate content; manual activation waits for Enter or Space when showing a pane takes time. Focus remains distinct from selection, especially in manual mode. Callers provide unique stable IDs, labels, and pane content; they own any data loading within a pane.
+A named tab list contains one tab stop. Each tab is linked to its pane. The active pane takes keyboard focus when it holds no control of its own, and inactive panes stay mounted but hidden. Arrow keys, Home, and End move focus among the tabs. A disabled tab takes focus but never selection. Selection follows focus for immediate content; manual activation waits for Enter or Space when showing a pane takes time. Focus remains distinct from selection, especially in manual mode. Callers provide unique stable IDs, labels, and pane content; they own any data loading within a pane.
 
 ### Dialog
 
